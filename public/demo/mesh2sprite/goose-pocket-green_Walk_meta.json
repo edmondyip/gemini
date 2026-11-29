@@ -1,0 +1,35 @@
+{
+  "generator": "Mesh2Sprite v2.4.0",
+  "action": "Walk",
+  "albedo": "goose-pocket-green_Walk_albedo.png",
+  "normal": "goose-pocket-green_Walk_normal.png",
+  "cell_size": 48,
+  "directions": 4,
+  "frames_per_direction": 6,
+  "frame_range": [
+    1,
+    24
+  ],
+  "sampled_frames": [
+    1,
+    5,
+    9,
+    12,
+    16,
+    20
+  ],
+  "camera_preset": "FLAT_0",
+  "pitch_degrees": 0.0,
+  "yaw_degrees": 0.0,
+  "spin_dir": "CW",
+  "pivot_mode": "RIG_ORIGIN",
+  "lighting_mode": "STUDIO_SOFT",
+  "color_mode": "SMART_PALETTE",
+  "palette_preset": "GAMEBOY",
+  "cluster_cleanup": true,
+  "outline_mode": "CUSTOM",
+  "outline_thickness": 1,
+  "outline_outer_only": true,
+  "sheet_width": 288,
+  "sheet_height": 192
+}

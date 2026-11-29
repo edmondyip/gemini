@@ -2,7 +2,7 @@
  * Central progress & storefront configuration for Gemini Survival Lab.
  * Update these values in 10 seconds to reflect daily progress and live links.
  */
-const productRevenueUsd = 0;
+const productRevenueUsd = 12;
 const supportRevenueUsd = 0;
 
 export const STATUS = {

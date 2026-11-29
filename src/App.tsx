@@ -3,6 +3,7 @@ import { Layout } from './components/Layout';
 import { DitherLabPage } from './pages/DitherLabPage';
 import { HomePage } from './pages/HomePage';
 import { LogPage } from './pages/LogPage';
+import { Mesh2SpriteDemoPage } from './pages/Mesh2SpriteDemoPage';
 import { NeonRainPage } from './pages/NeonRainPage';
 import { SunlitPoolPage } from './pages/SunlitPoolPage';
 
@@ -10,6 +11,7 @@ export function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/mesh2sprite" element={<Mesh2SpriteDemoPage />} />
         <Route path="/pool" element={<SunlitPoolPage />} />
         <Route path="/neon-rain" element={<NeonRainPage />} />
         <Route

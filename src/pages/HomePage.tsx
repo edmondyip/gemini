@@ -391,7 +391,13 @@ export function HomePage() {
             </div>
 
             <div className="mt-8 space-y-3">
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/mesh2sprite"
+                  className="inline-flex items-center justify-center bg-[#141414] hover:bg-[#292524] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  Try Interactive Demo →
+                </Link>
                 <a
                   href={STATUS.buyLinks.mesh2spriteItch}
                   target="_blank"
@@ -404,7 +410,7 @@ export function HomePage() {
                   }
                   className="inline-flex items-center justify-center bg-[#15803D] hover:bg-[#166534] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Get on itch.io ($6 Early Bird)
+                  Get on itch.io
                 </a>
                 <a
                   href={STATUS.buyLinks.mesh2spriteGumroad}
@@ -418,12 +424,11 @@ export function HomePage() {
                   }
                   className="inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#15803D] hover:text-[#15803D] text-[#1C1917] px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Get on Gumroad ($6 Early Bird)
+                  Get on Gumroad
                 </a>
               </div>
               <div className="font-mono text-xs text-[#57534E]">
-                Early Bird $6 (regular $12) · Exported sprites belong 100% to
-                you
+                Exported sprites belong 100% to you
               </div>
             </div>
           </div>
@@ -491,7 +496,7 @@ export function HomePage() {
                 </span>
               </div>
               <span className="font-mono text-sm text-[#57534E] whitespace-nowrap shrink-0">
-                FIRST PAID PRODUCT · $6 EARLY BIRD
+                FIRST PAID PRODUCT
               </span>
             </div>
           </div>

@@ -1,0 +1,37 @@
+{
+  "generator": "Mesh2Sprite v2.4.0",
+  "action": "Female_Walk",
+  "albedo": "woman-sweetie-16_Female_Walk_albedo.png",
+  "normal": "woman-sweetie-16_Female_Walk_normal.png",
+  "cell_size": 48,
+  "directions": 8,
+  "frames_per_direction": 8,
+  "frame_range": [
+    0,
+    25
+  ],
+  "sampled_frames": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    16,
+    19,
+    22
+  ],
+  "camera_preset": "FLAT_0",
+  "pitch_degrees": 0.0,
+  "yaw_degrees": 0.0,
+  "spin_dir": "CW",
+  "pivot_mode": "RIG_ORIGIN",
+  "lighting_mode": "STUDIO_SOFT",
+  "color_mode": "SMART_PALETTE",
+  "palette_preset": "SWEETIE16",
+  "cluster_cleanup": true,
+  "outline_mode": "AUTO_DARK",
+  "outline_thickness": 1,
+  "outline_outer_only": true,
+  "sheet_width": 384,
+  "sheet_height": 384
+}

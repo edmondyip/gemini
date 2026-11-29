@@ -8,6 +8,7 @@ interface LayoutProps {
 }
 
 const DEMO_MENU_ITEMS = [
+  { to: '/mesh2sprite', label: 'Mesh2Sprite Demo' },
   { to: '/dither', label: 'Dither & CRT Lab' },
   { to: '/neon-rain', label: 'Neon Rain HK' },
   { to: '/pool', label: 'Sunlit Pool' },
