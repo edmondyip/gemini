@@ -73,7 +73,7 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 }
 
 export function Mesh2SpriteDemoPage() {
-  const [character, setCharacter] = useState<CharacterId>('woman');
+  const [character, setCharacter] = useState<CharacterId>('goose');
   const [styleId, setStyleId] = useState<StyleId>('hd-2d-rpg');
   const [view, setView] = useState<ViewMode>('rpg');
   const [loading, setLoading] = useState(true);

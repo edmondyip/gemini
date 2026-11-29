@@ -31,8 +31,8 @@ export interface StyleOption {
 }
 
 export const CHARACTERS: readonly CharacterOption[] = [
-  { id: 'woman', label: 'Woman', action: 'Female_Walk' },
   { id: 'goose', label: 'Goose', action: 'Walk' },
+  { id: 'woman', label: 'Woman', action: 'Female_Walk' },
 ] as const;
 
 export const STYLES: readonly StyleOption[] = [
