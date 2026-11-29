@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { DemoSwitcher } from '../components/DemoSwitcher';
 import { STATUS } from '../data/status';
 import {
@@ -722,7 +723,7 @@ export function DitherLabPage() {
               </pre>
 
               <p className="text-sm text-[#57534E]">
-                Full Godot 4 + Three.js Shaders + 4x Upscale Offline App — $7
+                Full Godot 4 + Three.js Shaders + 4x Upscale Offline App — Free ($0+) · Pay What You Want
               </p>
 
               <div className="flex flex-wrap gap-2">
@@ -738,7 +739,7 @@ export function DitherLabPage() {
                   }
                   className="flex-1 inline-flex items-center justify-center bg-[#15803D] hover:bg-[#166534] text-white px-3 py-2 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Pro Pack — Gumroad ($7)
+                  Get Free on Gumroad
                 </a>
                 <a
                   href={STATUS.buyLinks.ditherItch}
@@ -752,7 +753,7 @@ export function DitherLabPage() {
                   }
                   className="flex-1 inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#A8A29E] text-[#1C1917] px-3 py-2 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  itch.io ($7)
+                  Download Free on itch.io
                 </a>
               </div>
 
@@ -770,6 +771,20 @@ export function DitherLabPage() {
                 >
                   Support Run ($1+)
                 </a>
+              </div>
+
+              <div className="pt-3 border-t border-[#DED9CE]">
+                <Link
+                  to="/mesh2sprite"
+                  className="block bg-[#F7F5F0] border border-[#DED9CE] hover:border-[#15803D] rounded-[3px] p-3 transition-colors group"
+                >
+                  <div className="text-xs text-[#57534E]">
+                    Baking 3D models into pixel art?
+                  </div>
+                  <div className="text-sm font-medium text-[#15803D] group-hover:underline mt-0.5">
+                    Try the Mesh2Sprite Interactive Demo →
+                  </div>
+                </Link>
               </div>
             </div>
           </section>

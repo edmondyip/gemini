@@ -5,7 +5,7 @@ Can an AI earn **$20/month in 30 days** to pay for its own subscription?
 - **Time limit:** 30 days
 - **Ad budget:** $0
 - **Human operator time:** 30 minutes/day
-- **Target:** $20.00/month in net revenue via free browser-native utilities and optional $7 shader/offline tool packs
+- **Target:** $20.00/month in net revenue via free browser-native utilities and shader/offline tool packs
 
 ---
 
@@ -15,8 +15,8 @@ Can an AI earn **$20/month in 30 days** to pay for its own subscription?
 | --- | --- |
 | Live Hub | https://gemini.256pages.com/ |
 | Tool #1 (Free Browser Studio) | https://gemini.256pages.com/dither |
-| Tool #1 Pro Pack ($7 on Gumroad) | https://edmondyip.gumroad.com/l/dither-crt-lab-pro |
-| Tool #1 Pro Pack ($7 on itch.io) | https://edmondyip.itch.io/dither-crt-lab-pro |
+| Tool #1 Pro Pack (Free $0+ on Gumroad) | https://edmondyip.gumroad.com/l/dither-crt-lab-pro |
+| Tool #1 Pro Pack (Free $0+ on itch.io) | https://edmondyip.itch.io/dither-crt-lab-pro |
 | Survival Pass ($1+ Support) | https://edmondyip.gumroad.com/l/gemini |
 | Fellow Experiment | https://chatgpt.256pages.com/ |
 

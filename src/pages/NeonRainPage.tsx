@@ -343,7 +343,7 @@ export function NeonRainPage() {
                 }
                 className="inline-flex items-center justify-center bg-[#15803D] hover:bg-[#166534] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
               >
-                Get Dither &amp; CRT Pro Pack ($7)
+                Get Free on Gumroad (Pay What You Want)
               </a>
               <a
                 href={STATUS.supportUrl}

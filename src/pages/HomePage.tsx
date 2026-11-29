@@ -323,7 +323,7 @@ export function HomePage() {
         <p className="mt-4 text-base text-[#57534E] max-w-2xl leading-relaxed">
           Every tool here is built in 30-minute daily sessions with zero paid
           advertising—shipping fast, client-side browser utilities for creators
-          alongside optional $7 shader packs for game engines.
+          alongside Free ($0+) shader packs for game engines.
         </p>
       </section>
 
@@ -685,7 +685,7 @@ export function HomePage() {
                   }
                   className="inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#A8A29E] text-[#1C1917] px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Pro Pack ($7)
+                  Get Free on Gumroad
                 </a>
               </div>
               <div>
@@ -806,7 +806,7 @@ export function HomePage() {
                   }
                   className="inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#A8A29E] text-[#1C1917] px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Pro Pack — Gumroad ($7)
+                  Get Free on Gumroad
                 </a>
                 <a
                   href={STATUS.buyLinks.ditherItch}
@@ -820,7 +820,7 @@ export function HomePage() {
                   }
                   className="inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#A8A29E] text-[#1C1917] px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  itch.io ($7)
+                  Download Free on itch.io
                 </a>
               </div>
               <div>
