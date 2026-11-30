@@ -1,0 +1,10 @@
+63f7b34db8d8cdea90c76aacccf841ec
+::res://::1795999678
+dungeon_floor.gd::GDScript::9077882044824187848::1795998712::0::1::::<>Sprite2D<><>0<>0<><>::
+goose_controller.gd::GDScript::3694381198732566523::1795998713::0::1::::<>CharacterBody2D<><>0<>0<><>::
+main.tscn::PackedScene::-1::1795998712::0::1::::<><><>0<>0<><>::res://goose_controller.gd<>res://assets/goose-hd-2d-rpg_Walk_albedo.png<>res://assets/goose-hd-2d-rpg_Walk_normal.png<>res://dungeon_floor.gd
+README.txt::TextFile::-1::1795998008::0::1::::<><><>0<>0<><>::
+::res://assets/::1795999002
+goose-hd-2d-rpg_Walk_albedo.png::CompressedTexture2D::6658961331155459721::1795997999::1795999002::1::::<><><>0<>0<>7fa19455c2383e11f9e6423465881f3b<>res://.godot/imported/goose-hd-2d-rpg_Walk_albedo.png-5cd5a90ee57ce20784b33be29c770266.ctex::
+goose-hd-2d-rpg_Walk_meta.json::JSON::-1::1795997999::0::1::::<><><>0<>0<><>::
+goose-hd-2d-rpg_Walk_normal.png::CompressedTexture2D::8802112983591322727::1795997999::1795999002::1::::<><><>0<>0<>b510d74a45e34121c403dbb93c00e5f5<>res://.godot/imported/goose-hd-2d-rpg_Walk_normal.png-e9228f697699528ff835538e0d5c94b5.ctex::

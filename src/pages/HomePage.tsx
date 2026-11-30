@@ -344,7 +344,7 @@ export function HomePage() {
                 id="mesh2sprite-featured-title"
                 className="font-serif text-3xl sm:text-4xl text-[#1C1917] mt-3 leading-tight text-balance"
               >
-                Mesh2Sprite v2.0
+                Mesh2Sprite v2.5
               </h2>
               <p className="font-mono text-xs sm:text-sm text-[#57534E] mt-1">
                 3D to 2D Pixel Sprite &amp; Normal Baker
@@ -355,15 +355,7 @@ export function HomePage() {
                     +
                   </span>
                   <span>
-                    6 one-click presets (including{' '}
-                    <code className="font-mono text-sm text-[#1C1917]">
-                      True Pixel 48
-                    </code>{' '}
-                    &amp;{' '}
-                    <code className="font-mono text-sm text-[#1C1917]">
-                      HD-2D RPG 64
-                    </code>
-                    )
+                    Shared Batch Framing for Multi-Action Characters (Idle, Walk, Slash)
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -371,8 +363,7 @@ export function HomePage() {
                     +
                   </span>
                   <span>
-                    Selective batch action baking &amp; camera-space 2D normal
-                    maps
+                    6 one-click presets &amp; camera-space 2D normal maps
                   </span>
                 </li>
                 <li className="flex items-start gap-2.5">
@@ -380,11 +371,11 @@ export function HomePage() {
                     +
                   </span>
                   <span>
-                    Godot 4{' '}
+                    Upgraded RPG Walk Test &amp; Godot 4{' '}
                     <code className="font-mono text-sm text-[#1C1917]">
                       .tres
                     </code>{' '}
-                    export &amp; 4-BG WebGL studio previewer
+                    export
                   </span>
                 </li>
               </ul>
@@ -434,52 +425,15 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-7 bg-[#E7E3D8] p-4 sm:p-6 flex flex-col justify-between gap-4">
-            <div className="bg-[#1C1917] text-[#F7F5F0] border border-[#DED9CE] rounded-[3px] p-5 sm:p-6 flex flex-col justify-between gap-5 h-full">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-                <span className="font-mono text-xs uppercase tracking-wider text-emerald-400">
-                  BLENDER 4.2 – 5.X PIPELINE
-                </span>
-                <span className="font-mono text-xs text-stone-400">
-                  SINGLE ZIP · DRAG &amp; DROP INSTALL
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 font-mono text-xs">
-                <div className="bg-white/5 border border-white/10 rounded-[3px] p-3">
-                  <div className="text-stone-400 uppercase mb-1">
-                    Quick Presets (6)
-                  </div>
-                  <div className="text-white">True Pixel 48 · HD-2D RPG 64</div>
-                </div>
-                <div className="bg-white/5 border border-white/10 rounded-[3px] p-3">
-                  <div className="text-stone-400 uppercase mb-1">
-                    Batch Baking
-                  </div>
-                  <div className="text-white">
-                    Selective Actions + Action Slots
-                  </div>
-                </div>
-                <div className="bg-white/5 border border-white/10 rounded-[3px] p-3">
-                  <div className="text-stone-400 uppercase mb-1">
-                    Engine Exports
-                  </div>
-                  <div className="text-white">
-                    Albedo PNG + Normal Map + Godot 4 .tres
-                  </div>
-                </div>
-                <div className="bg-white/5 border border-white/10 rounded-[3px] p-3">
-                  <div className="text-stone-400 uppercase mb-1">
-                    Studio Previewer
-                  </div>
-                  <div className="text-white">
-                    4-BG WebGL + Live 2D Normal Lighting
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 font-mono text-xs text-stone-400">
-                <span>*_albedo.png · *_normal.png · *_godot.tres</span>
-                <span className="text-emerald-400">v2.0.2 READY</span>
+            <div className="bg-[#1C1917] text-[#F7F5F0] border border-[#DED9CE] rounded-[3px] overflow-hidden flex flex-col justify-between h-full">
+              <img
+                src="/mesh2sprite-cover.jpg"
+                alt="Mesh2Sprite v2.5 — 3D to 2D Pixel Sprite & Normal Baker"
+                className="w-full aspect-video object-cover border-b border-white/10"
+              />
+              <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-stone-400">
+                <span>Shared Batch Framing · Upgraded RPG Walk Test</span>
+                <span className="text-emerald-400">v2.5.0 READY</span>
               </div>
             </div>
 

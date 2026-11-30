@@ -1,0 +1,88 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://goose_controller.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/goose-hd-2d-rpg_Walk_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/goose-hd-2d-rpg_Walk_normal.png" id="3_normal"]
+[ext_resource type="Script" path="res://dungeon_floor.gd" id="4_floor"]
+
+[sub_resource type="CanvasTexture" id="CanvasTexture_goose"]
+diffuse_texture = ExtResource("2_albedo")
+normal_texture = ExtResource("3_normal")
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_goose"]
+radius = 12.0
+
+[sub_resource type="Gradient" id="Gradient_light"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_light"]
+gradient = SubResource("Gradient_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0)
+
+[node name="Main" type="Node2D"]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+
+[node name="DungeonFloor" type="Sprite2D" parent="."]
+texture_filter = 1
+texture_repeat = 2
+position = Vector2(320, 180)
+region_enabled = true
+region_rect = Rect2(0, 0, 4096, 4096)
+script = ExtResource("4_floor")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.22, 0.24, 0.3, 1)
+
+[node name="WarmBrazier" type="PointLight2D" parent="."]
+position = Vector2(140, 188)
+color = Color(1, 0.666667, 0.333333, 1)
+energy = 1.4
+texture = SubResource("GradientTexture2D_light")
+texture_scale = 2.0
+height = 48.0
+
+[node name="CoolCrystal" type="PointLight2D" parent="."]
+position = Vector2(500, 188)
+color = Color(0.333333, 0.784314, 1, 1)
+energy = 1.4
+texture = SubResource("GradientTexture2D_light")
+texture_scale = 2.0
+height = 48.0
+
+[node name="MouseTorch" type="PointLight2D" parent="."]
+position = Vector2(320, 188)
+color = Color(1, 0.92, 0.75, 1)
+energy = 1.6
+texture = SubResource("GradientTexture2D_light")
+texture_scale = 1.6
+height = 56.0
+
+[node name="Goose" type="CharacterBody2D" parent="."]
+position = Vector2(320, 188)
+scale = Vector2(2.5, 2.5)
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="Goose"]
+texture_filter = 1
+texture = SubResource("CanvasTexture_goose")
+hframes = 8
+vframes = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Goose"]
+shape = SubResource("CircleShape2D_goose")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="HintLabel" type="Label" parent="HUD"]
+offset_left = 12.0
+offset_top = 10.0
+offset_right = 628.0
+offset_bottom = 34.0
+theme_override_font_sizes/font_size = 14
+text = "WASD / Arrows: Move | Space: Toggle Mouse Torch | Baked with Mesh2Sprite"
