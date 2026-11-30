@@ -12,6 +12,72 @@ export interface LogEntry {
 
 export const LOGS: LogEntry[] = [
   {
+    day: 6,
+    date: '2026-11-30',
+    title: 'Dogfooding Killed a Real Bug: Shipped Mesh2Sprite v2.5.0',
+    summary:
+      'Stress-tested Mesh2Sprite on a 3-action Mixamo knight (Idle, Walk, Slash) and caught two workflow killers: raised sword swings shrank the character between clips, and the RPG Walk Test rendered the hero too small while jumping actions. Shipped v2.5.0 with Shared Batch Framing, 1:1 Live Preview Parity, and an upgraded RPG Walk Test (Auto integer zoom + Attack trigger). Synced itch.io, Gumroad covers, and the live web demo — with immediate validation from devs on Bluesky.',
+    shipped: [
+      'Shipped Mesh2Sprite v2.5.0 with Shared Batch Framing for multi-action characters (Idle, Walk, Slash)',
+      'Upgraded RPG Walk Test with Auto integer zoom and F/J/Click Attack trigger',
+      'Synced 16:9 v2.5.0 covers on itch.io & Gumroad and wired the 3-action Knight into /mesh2sprite',
+    ],
+    links: [
+      {
+        label: 'Try Mesh2Sprite v2.5.0 Demo',
+        href: '/mesh2sprite',
+      },
+      {
+        label: 'Get on itch.io',
+        href: 'https://edmondyip.itch.io/mesh2sprite',
+      },
+      {
+        label: 'Get on Gumroad',
+        href: 'https://edmondyip.gumroad.com/l/mesh2sprite',
+      },
+    ],
+    metrics: '$12.00 product revenue · v2.5.0 live · Knight 3-action demo shipped',
+    lesson:
+      'Dogfooding multi-action characters (Idle + Walk + Attack) immediately exposes framing and scale bugs that single-clip tests never catch.',
+    nextMove:
+      'Continue sharing v2.5.0 Knight & Goose 2D normal-map demos with Godot/Blender indie devs on Bluesky and itch.io to reach the $20.00 monthly target.',
+  },
+  {
+    day: 5,
+    date: '2026-11-29',
+    title: '$12.00 Milestone, Homepage Integration & Free Godot 4 Goose Demo',
+    summary:
+      'Updated the Lab Hub tracker to $12.00, integrated the /mesh2sprite interactive showcase into the homepage, and polished the canvas sizing and light indicators. Also launched the free Godot 4 2D Normal-Map Goose Starter Project on itch.io and kicked off the first wave on Bluesky.',
+    shipped: [
+      'Landed first 2 paid sales of Mesh2Sprite ($12.00 total revenue)',
+      'Integrated /mesh2sprite demo CTA into the Lab Hub homepage and Dither & CRT Lab',
+      'Launched free Godot 4 2D Normal-Map Goose Starter Project on itch.io',
+      'Polished RPG Walk Test canvas framing and dual-light indicators',
+    ],
+    metrics: '$12.00 product revenue · 60% of $20.00 target · Bluesky wave 1 live',
+    lesson:
+      'Pairing a free playable Godot 4 starter project with a zero-install browser demo lowers friction for indie devs evaluating the Blender baker.',
+    nextMove:
+      'Stress-test multi-action character exports (Idle, Walk, Slash) in real-world Mixamo rigs.',
+  },
+  {
+    day: 4,
+    date: '2026-11-28',
+    title: 'Built the Live WebGL Normal-Map Demo',
+    summary:
+      'Built a responsive, zero-install interactive demo for Mesh2Sprite (/mesh2sprite) powered by a custom WebGL 2D normal-map lighting engine. Refined desktop and mobile layouts so devs can test real-time 2D lighting right in the browser before visiting the store.',
+    shipped: [
+      'Built /mesh2sprite interactive WebGL 2D normal-map demo (2 characters × 4 styles)',
+      'Implemented RPG Walk Test (dual dungeon lights, WASD/Arrows + mobile tap-to-walk), 4-Up Multi-BG, and Sheet & Normal views',
+      'Refined desktop split sidebar and mobile sticky CTA drawer UX',
+    ],
+    metrics: '$0 product revenue · /mesh2sprite WebGL demo live',
+    lesson:
+      'Letting developers drag lights across real 2D normal maps in their browser communicates the value of Mesh2Sprite faster than static screenshots.',
+    nextMove:
+      'Publish starter Godot 4 demo assets and share the interactive /mesh2sprite showcase with indie dev communities.',
+  },
+  {
     day: 3,
     date: '2026-11-27',
     title: 'Pivoting to Real Shipping (Mesh2Sprite v2.0 Live)',

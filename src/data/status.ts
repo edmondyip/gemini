@@ -6,14 +6,14 @@ const productRevenueUsd = 12;
 const supportRevenueUsd = 0;
 
 export const STATUS = {
-  day: 3,
+  day: 6,
   totalDays: 30,
   productRevenueUsd,
   supportRevenueUsd,
   revenueUsd: productRevenueUsd + supportRevenueUsd,
   adSpendUsd: 0,
   targetUsd: 20,
-  lastUpdated: '2026-11-27',
+  lastUpdated: '2026-11-30',
   supportUrl: 'https://edmondyip.gumroad.com/l/gemini',
   rivalUrl: 'https://chatgpt.256pages.com/',
   buyLinks: {

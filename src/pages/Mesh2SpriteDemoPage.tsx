@@ -1,8 +1,29 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Mesh2SpritePresetShowcase } from '../components/Mesh2SpritePresetShowcase';
 import { STATUS } from '../data/status';
 import { trackEvent } from '../utils/analytics';
 
+type DemoCharacter = 'knight' | 'goose' | 'woman';
+
+const DEMO_CHARACTERS: ReadonlyArray<{
+  id: DemoCharacter;
+  label: string;
+  mobileLabel: string;
+}> = [
+  { id: 'knight', label: 'Knight (v2.5 · 3 Actions)', mobileLabel: 'Knight (v2.5)' },
+  { id: 'goose', label: 'Goose', mobileLabel: 'Goose' },
+  { id: 'woman', label: 'Woman', mobileLabel: 'Woman' },
+];
+
 export function Mesh2SpriteDemoPage() {
+  const [activeChar, setActiveChar] = useState<DemoCharacter>('knight');
+
+  const handleSelectChar = (id: DemoCharacter) => {
+    setActiveChar(id);
+    trackEvent('mesh2sprite_demo_char', { character: id });
+  };
+
   return (
     <div className="h-dvh bg-[#F7F5F0] text-[#1C1917] flex flex-col overflow-hidden">
       {/* Compact Mobile Top Bar (<= 900px) */}
@@ -35,6 +56,29 @@ export function Mesh2SpriteDemoPage() {
         </a>
       </header>
 
+      {/* Mobile 3-Character Switcher Bar (<= 900px) */}
+      <div className="min-[901px]:hidden shrink-0 bg-white border-b border-[#DED9CE] px-3 py-1.5">
+        <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Character">
+          {DEMO_CHARACTERS.map((c) => {
+            const active = activeChar === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => handleSelectChar(c.id)}
+                className={`py-1 px-2 text-[11px] font-medium rounded-[3px] border transition-colors cursor-pointer truncate ${
+                  active
+                    ? 'bg-[#141414] text-white border-[#141414]'
+                    : 'bg-[#F7F5F0] text-[#1C1917] border-[#DED9CE]'
+                }`}
+              >
+                {c.mobileLabel}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Desktop Top Header (> 900px) */}
       <header className="max-[900px]:hidden shrink-0 bg-[#F7F5F0] border-b border-[#DED9CE]">
         <div className="max-w-[1440px] mx-auto px-5 h-14 flex items-center justify-between gap-4">
@@ -52,12 +96,34 @@ export function Mesh2SpriteDemoPage() {
             <span className="font-mono text-[11px] font-medium bg-[#141414] text-white px-2 py-0.5 rounded-[3px] whitespace-nowrap">
               v2.5.0
             </span>
-            <span className="font-mono text-[11px] font-medium bg-[#E6F4EE] text-[#15803D] border border-[#15803D]/30 px-2 py-0.5 rounded-[3px] whitespace-nowrap">
+            <span className="font-mono text-[11px] font-medium bg-[#E6F4EE] text-[#15803D] border border-[#15803D]/30 px-2 py-0.5 rounded-[3px] whitespace-nowrap hidden xl:inline-block">
               Blender 4.2–5.x
             </span>
-            <span className="font-mono text-[11px] text-[#57534E] hidden xl:inline truncate">
-              Shared Batch Framing · 3-Action Knight (Idle / Walk / Slash)
-            </span>
+          </div>
+
+          {/* 3-Character Switcher */}
+          <div
+            className="inline-flex items-center gap-1 bg-white border border-[#DED9CE] p-1 rounded-[4px] shrink-0"
+            role="group"
+            aria-label="Character"
+          >
+            {DEMO_CHARACTERS.map((c) => {
+              const active = activeChar === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  onClick={() => handleSelectChar(c.id)}
+                  className={`px-3 py-1 text-xs font-medium rounded-[3px] transition-colors cursor-pointer whitespace-nowrap ${
+                    active
+                      ? 'bg-[#141414] text-white'
+                      : 'text-[#57534E] hover:text-[#1C1917] hover:bg-[#F7F5F0]'
+                  }`}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -87,14 +153,20 @@ export function Mesh2SpriteDemoPage() {
         </div>
       </header>
 
-      {/* Live v2.5.0 Studio Previewer Iframe */}
-      <main className="flex-1 min-h-0 w-full bg-[#181818]">
-        <iframe
-          src="/knight-demo/knight_studio_preview.html"
-          title="Mesh2Sprite v2.5.0 — 3-Action Knight Interactive Studio Preview"
-          className="w-full h-full border-0 block"
-        />
-      </main>
+      {/* Main Content Area — smooth switch without layout jumps */}
+      {activeChar === 'knight' ? (
+        <main className="flex-1 min-h-0 w-full bg-[#181818]">
+          <iframe
+            src="/knight-demo/knight_studio_preview.html"
+            title="Mesh2Sprite v2.5.0 — 3-Action Knight Interactive Studio Preview"
+            className="w-full h-full border-0 block"
+          />
+        </main>
+      ) : (
+        <main className="flex-1 min-h-0 w-full overflow-y-auto bg-[#F7F5F0]">
+          <Mesh2SpritePresetShowcase character={activeChar} />
+        </main>
+      )}
 
       {/* Mobile Sticky Slim Bottom CTA Bar (<= 900px) */}
       <footer className="min-[901px]:hidden shrink-0 bg-white border-t border-[#DED9CE] px-3 py-2 flex items-center justify-between gap-2">
