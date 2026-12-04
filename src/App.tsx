@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { DitherLabPage } from './pages/DitherLabPage';
@@ -7,10 +8,20 @@ import { Mesh2SpriteDemoPage } from './pages/Mesh2SpriteDemoPage';
 import { NeonRainPage } from './pages/NeonRainPage';
 import { SunlitPoolPage } from './pages/SunlitPoolPage';
 
+function Mesh2StackRedirect() {
+  useEffect(() => {
+    window.location.replace(
+      '/mesh2stack/' + window.location.search + window.location.hash
+    );
+  }, []);
+  return null;
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/mesh2stack" element={<Mesh2StackRedirect />} />
         <Route path="/mesh2sprite" element={<Mesh2SpriteDemoPage />} />
         <Route path="/pool" element={<SunlitPoolPage />} />
         <Route path="/neon-rain" element={<NeonRainPage />} />

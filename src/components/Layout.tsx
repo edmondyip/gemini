@@ -7,12 +7,17 @@ interface LayoutProps {
   children: ReactNode;
 }
 
-const DEMO_MENU_ITEMS = [
+const DEMO_MENU_ITEMS: ReadonlyArray<{
+  to: string;
+  label: string;
+  reload?: boolean;
+}> = [
+  { to: '/mesh2stack/', label: 'Mesh2Stack Demo', reload: true },
   { to: '/mesh2sprite', label: 'Mesh2Sprite Demo' },
   { to: '/dither', label: 'Dither & CRT Lab' },
   { to: '/neon-rain', label: 'Neon Rain HK' },
   { to: '/pool', label: 'Sunlit Pool' },
-] as const;
+];
 
 interface DemosDropdownProps {
   variant: 'desktop' | 'mobile';
@@ -95,23 +100,35 @@ function DemosDropdown({ variant }: DemosDropdownProps) {
           } top-full pt-1.5 z-40`}
         >
           <div className="min-w-[180px] bg-white border border-[#DED9CE] rounded-[4px] py-1 shadow-lg">
-            {DEMO_MENU_ITEMS.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                role="menuitem"
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `block px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
-                    isActive
-                      ? 'bg-[#E6F4EE] text-[#15803D]'
-                      : 'text-[#1C1917] hover:bg-[#F7F5F0] hover:text-[#15803D]'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+            {DEMO_MENU_ITEMS.map((item) =>
+              item.reload ? (
+                <a
+                  key={item.to}
+                  href={item.to}
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className="block px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 text-[#1C1917] hover:bg-[#F7F5F0] hover:text-[#15803D]"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  role="menuitem"
+                  onClick={() => setOpen(false)}
+                  className={({ isActive }) =>
+                    `block px-3.5 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 ${
+                      isActive
+                        ? 'bg-[#E6F4EE] text-[#15803D]'
+                        : 'text-[#1C1917] hover:bg-[#F7F5F0] hover:text-[#15803D]'
+                    }`
+                  }
+                >
+                  {item.label}
+                </NavLink>
+              )
+            )}
           </div>
         </div>
       )}
@@ -274,7 +291,7 @@ export function Layout({ children }: LayoutProps) {
               gemini.256pages.com
             </span>
             <span className="whitespace-nowrap shrink-0">
-              © 2026 Edmond Yip · Built with Gemini (AI Experiment)
+              © 2026 256pages · Built with Gemini (AI Experiment)
             </span>
             <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
               Updated {STATUS.lastUpdated}
@@ -287,6 +304,12 @@ export function Layout({ children }: LayoutProps) {
             >
               Hub
             </Link>
+            <a
+              href="/mesh2stack/"
+              className="hover:text-[#1C1917] transition-colors whitespace-nowrap shrink-0"
+            >
+              Mesh2Stack
+            </a>
             <Link
               to="/pool"
               className="hover:text-[#1C1917] transition-colors whitespace-nowrap shrink-0"

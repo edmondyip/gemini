@@ -327,9 +327,154 @@ export function HomePage() {
         </p>
       </section>
 
-      {/* 2. Featured Paid Product — Mesh2Sprite v2.0 */}
-      <section aria-labelledby="mesh2sprite-featured-title">
+      {/* 2. Featured Product — Mesh2Stack v2.4.0 */}
+      <section aria-labelledby="mesh2stack-featured-title">
         <div className="bg-white border-2 border-[#15803D] rounded-[3px] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+          <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#DED9CE]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bg-[#15803D] text-white font-mono text-xs font-medium px-2 py-0.5 rounded-[3px] whitespace-nowrap shrink-0">
+                  FEATURED PRODUCT
+                </span>
+                <span className="font-mono text-xs font-medium text-[#15803D] whitespace-nowrap shrink-0">
+                  BLENDER 4.2–5.X ADD-ON
+                </span>
+              </div>
+              <h2
+                id="mesh2stack-featured-title"
+                className="font-serif text-3xl sm:text-4xl text-[#1C1917] mt-3 leading-tight text-balance"
+              >
+                Mesh2Stack v2.4.0
+              </h2>
+              <p className="font-mono text-xs sm:text-sm text-[#57534E] mt-1">
+                3D to 2.5D Animated Sprite Stack &amp; Normal Baker
+              </p>
+              <ul className="mt-5 space-y-2.5 text-base text-[#57534E]">
+                <li className="flex items-start gap-2.5">
+                  <span className="font-mono text-sm text-[#15803D] mt-0.5 shrink-0">
+                    +
+                  </span>
+                  <span>
+                    Blender 3D-to-2.5D Sprite Stack &amp; smooth 3D world-space normal maps
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="font-mono text-sm text-[#15803D] mt-0.5 shrink-0">
+                    +
+                  </span>
+                  <span>
+                    64px Thick Slab / Soft Retro toggle with real-time 3D Print &amp; Explode inspection
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <span className="font-mono text-sm text-[#15803D] mt-0.5 shrink-0">
+                    +
+                  </span>
+                  <span>
+                    Ready for Unity 6 URP 2D (
+                    <code className="font-mono text-sm text-[#1C1917]">
+                      .unitypackage
+                    </code>
+                    ), Godot 4, and Three.js
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <a
+                  href="/mesh2stack/"
+                  onClick={() =>
+                    trackEvent('click_mesh2stack', {
+                      platform: 'web_demo',
+                      location: 'home_featured',
+                    })
+                  }
+                  className="inline-flex items-center justify-center bg-[#141414] hover:bg-[#292524] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  Live Online Demo →
+                </a>
+                <a
+                  href={STATUS.buyLinks.mesh2stackItch}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent('click_mesh2stack', {
+                      platform: 'itch',
+                      location: 'home_featured',
+                    })
+                  }
+                  className="inline-flex items-center justify-center bg-[#15803D] hover:bg-[#166534] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  Get on itch.io
+                </a>
+                <a
+                  href={STATUS.buyLinks.mesh2stackGumroad}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent('click_mesh2stack', {
+                      platform: 'gumroad',
+                      location: 'home_featured',
+                    })
+                  }
+                  className="inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#15803D] hover:text-[#15803D] text-[#1C1917] px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  Get on Gumroad
+                </a>
+              </div>
+              <div className="font-mono text-xs text-[#57534E]">
+                64px 71-slice animated Goose demo baked 1-click from Blender
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 bg-[#E7E3D8] p-4 sm:p-6 flex flex-col justify-between gap-4">
+            <a
+              href="/mesh2stack/"
+              onClick={() =>
+                trackEvent('click_mesh2stack', {
+                  platform: 'web_demo_cover',
+                  location: 'home_featured',
+                })
+              }
+              className="group bg-[#1C1917] text-[#F7F5F0] border border-[#DED9CE] rounded-[3px] overflow-hidden flex flex-col justify-between h-full"
+            >
+              <img
+                src="/mesh2stack-cover.jpg"
+                alt="Mesh2Stack v2.4.0 — Blender 3D to 2.5D Sprite Stack & Normal Baker"
+                className="w-full aspect-video object-cover border-b border-white/10 transition-transform duration-300 group-hover:scale-[1.01]"
+              />
+              <div className="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-stone-400">
+                <span>64px Thick Slab / Soft Retro · 71-Slice Animated Goose</span>
+                <span className="text-emerald-400">v2.4.0 READY</span>
+              </div>
+            </a>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#1C1917]">
+                <span className="px-2.5 py-1 bg-white border border-[#DED9CE] rounded-[3px]">
+                  Unity 6 .unitypackage
+                </span>
+                <span className="px-2.5 py-1 bg-white border border-[#DED9CE] rounded-[3px]">
+                  Godot 4
+                </span>
+                <span className="px-2.5 py-1 bg-white border border-[#DED9CE] rounded-[3px]">
+                  Three.js
+                </span>
+              </div>
+              <span className="font-mono text-sm text-[#57534E] whitespace-nowrap shrink-0">
+                3D → 2.5D SPRITE STACK
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2B. Featured Paid Product — Mesh2Sprite v2.5 */}
+      <section aria-labelledby="mesh2sprite-featured-title">
+        <div className="bg-white border border-[#DED9CE] rounded-[3px] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#DED9CE]">
             <div>
               <div className="flex flex-wrap items-center gap-2">

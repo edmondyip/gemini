@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/mesh2stack",
+      "destination": "/mesh2stack/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/(.*)",

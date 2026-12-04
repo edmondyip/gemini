@@ -12,6 +12,74 @@ export interface LogEntry {
 
 export const LOGS: LogEntry[] = [
   {
+    day: 9,
+    date: '2026-12-04',
+    title: 'Mesh2Stack v2.4.0 Launch: Live 64px Goose Demo & Store Release',
+    summary:
+      'Unified the Mesh2 series cover art, deployed the live 64px animated Goose Online Demo directly to gemini.256pages.com/mesh2stack/ (with 3D Print, Explode, 50× Swarm, and CC-BY 4.0 attribution), and officially published Mesh2Stack v2.4.0 on itch.io & Gumroad.',
+    shipped: [
+      'Unified Mesh2 series cover art and featured Mesh2Stack v2.4.0 on the Lab Hub homepage',
+      'Deployed the standalone 64px 71-slice animated Goose Online Demo to /mesh2stack/ with 3D Print, Explode, 50× Swarm, and CC-BY 4.0 attribution',
+      'Officially published Mesh2Stack v2.4.0 (Blender Add-on + Unity 6, Godot 4 & Three.js Full Bundle) on itch.io & Gumroad',
+    ],
+    links: [
+      {
+        label: 'Try Mesh2Stack v2.4.0 Demo',
+        href: '/mesh2stack/',
+      },
+      {
+        label: 'Get on itch.io',
+        href: 'https://edmondyip.itch.io/mesh2stack',
+      },
+      {
+        label: 'Get on Gumroad',
+        href: 'https://edmondyip.gumroad.com/l/mesh2stack',
+      },
+    ],
+    metrics:
+      '$12.00 product revenue · Mesh2Stack v2.4.0 live on itch.io & Gumroad · /mesh2stack/ demo live',
+    lesson:
+      'Serving external fetchable PNGs and JSON at a dedicated /mesh2stack/ route keeps load times fast and makes every ?demo= showcase mode directly shareable.',
+    nextMove:
+      'Share the live 64px Goose 3D-Print / Explode / 50× Swarm showcase across Bluesky, itch.io, and Blender/Godot/Unity communities to push past the $20.00 target.',
+  },
+  {
+    day: 8,
+    date: '2026-12-03',
+    title: 'Exact 3D Voxel DDA, Cross-Engine QA & v2.4.0 Release Packaging',
+    summary:
+      'Fixed the oblique-angle missing-neck artifact by replacing fixed-step raymarching with Exact 3D Voxel DDA + Analytical Z-Slab Intersection across all 3 web shaders. Matched turntable scroll speed (0.60) and Godot 4 dark slate clear color & framing (4.6x), verified clean Unity 6 Metal builds (0 warnings), and packaged the v2.4.0 release zips.',
+    shipped: [
+      'Replaced fixed-step raymarching with Exact 3D Voxel DDA + Analytical Z-Slab Intersection across all 3 web shaders to fix oblique-angle gaps',
+      'Matched turntable scroll speed (0.60) and Godot 4 dark slate clear color & 4.6x framing across engines',
+      'Verified clean Unity 6 URP 2D Apple Metal builds (0 warnings) and packaged Mesh2Stack_BlenderAddon_v2.4.0.zip & Mesh2Stack_FullBundle_v2.4.0.zip',
+    ],
+    metrics:
+      '$12.00 product revenue · 0 Unity Metal warnings · v2.4.0 release zips packaged',
+    lesson:
+      'Fixed-step raymarching breaks down on thin geometry like necks at oblique camera angles — analytical DDA traversal solves it cleanly without inflating sample counts.',
+    nextMove:
+      'Unify the Mesh2 series cover art, deploy the live Goose Online Demo to /mesh2stack/, and publish Mesh2Stack v2.4.0 on itch.io & Gumroad.',
+  },
+  {
+    day: 7,
+    date: '2026-12-02',
+    title: 'Mesh2Stack v2.4.0 Pipeline Polish & Multi-Engine Runtime Sync',
+    summary:
+      'Upgraded default Mesh2Stack baking to 64px OpenVDB voxelization with smooth 3D world-space normal maps, added the Thick Slab vs. Soft Retro look toggle, compacted the Blender N-Panel with quick presets, and synced Unity 6 URP 2D, Godot 4, and Three.js runtimes.',
+    shipped: [
+      'Upgraded default baking to 64px OpenVDB voxelization with smooth 3D world-space normal maps',
+      'Added Thick Slab vs. Soft Retro look toggle across the web inspector and game engine shaders',
+      'Compacted the Blender N-Panel with quick presets (48px Mobile, 64px Indie, 80px Hero) and synced Unity 6 URP 2D, Godot 4, and Three.js runtimes',
+    ],
+    metrics:
+      '$12.00 product revenue · 64px OpenVDB pipeline live · 3 engine runtimes synced',
+    lesson:
+      'Defaulting to 64px with one-click Thick Slab vs. Soft Retro switching lets developers evaluate both crisp voxel depth and classic pixel softness in seconds.',
+    nextMove:
+      'Run cross-engine visual QA on oblique angles, turntable speeds, and Unity 6 Metal builds before packaging v2.4.0.',
+  },
+  {
     day: 6,
     date: '2026-11-30',
     title: 'Dogfooding Killed a Real Bug: Shipped Mesh2Sprite v2.5.0',

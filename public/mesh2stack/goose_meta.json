@@ -1,0 +1,17 @@
+{
+  "name": "goose",
+  "action": "Walk",
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 71,
+  "frame_count": 12,
+  "fps": 10,
+  "frame_order": "top_to_bottom",
+  "strip_width": 4544,
+  "strip_height": 768,
+  "z_height_ratio": 1.1026,
+  "albedo": "goose_albedo.png",
+  "normal": "goose_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}
