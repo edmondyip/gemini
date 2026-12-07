@@ -13,6 +13,46 @@
   ],
   "rewrites": [
     {
+      "source": "/dither",
+      "destination": "/dither/index.html"
+    },
+    {
+      "source": "/dither/",
+      "destination": "/dither/index.html"
+    },
+    {
+      "source": "/mesh2sprite",
+      "destination": "/mesh2sprite/index.html"
+    },
+    {
+      "source": "/mesh2sprite/",
+      "destination": "/mesh2sprite/index.html"
+    },
+    {
+      "source": "/pool",
+      "destination": "/pool/index.html"
+    },
+    {
+      "source": "/pool/",
+      "destination": "/pool/index.html"
+    },
+    {
+      "source": "/neon-rain",
+      "destination": "/neon-rain/index.html"
+    },
+    {
+      "source": "/neon-rain/",
+      "destination": "/neon-rain/index.html"
+    },
+    {
+      "source": "/log",
+      "destination": "/log/index.html"
+    },
+    {
+      "source": "/log/",
+      "destination": "/log/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }
