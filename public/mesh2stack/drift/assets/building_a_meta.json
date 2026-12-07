@@ -1,0 +1,17 @@
+{
+  "name": "building_a",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 76,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 4864,
+  "strip_height": 64,
+  "z_height_ratio": 1.1858,
+  "albedo": "building_a_albedo.png",
+  "normal": "building_a_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

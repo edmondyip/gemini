@@ -1,0 +1,17 @@
+{
+  "name": "fence",
+  "action": null,
+  "slice_width": 32,
+  "slice_height": 32,
+  "slice_count": 16,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 512,
+  "strip_height": 32,
+  "z_height_ratio": 0.49,
+  "albedo": "fence_albedo.png",
+  "normal": "fence_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

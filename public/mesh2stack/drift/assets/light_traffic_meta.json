@@ -1,0 +1,17 @@
+{
+  "name": "light_traffic",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 98,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 6272,
+  "strip_height": 64,
+  "z_height_ratio": 1.5349,
+  "albedo": "light_traffic_albedo.png",
+  "normal": "light_traffic_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

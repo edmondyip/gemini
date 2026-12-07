@@ -1,0 +1,17 @@
+{
+  "name": "building_c",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 45,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 2880,
+  "strip_height": 64,
+  "z_height_ratio": 0.7063,
+  "albedo": "building_c_albedo.png",
+  "normal": "building_c_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

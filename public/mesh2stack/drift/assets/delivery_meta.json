@@ -1,0 +1,17 @@
+{
+  "name": "delivery",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 28,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 1792,
+  "strip_height": 64,
+  "z_height_ratio": 0.4377,
+  "albedo": "delivery_albedo.png",
+  "normal": "delivery_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

@@ -4,6 +4,11 @@
       "source": "/mesh2stack",
       "destination": "/mesh2stack/",
       "permanent": false
+    },
+    {
+      "source": "/mesh2stack/drift",
+      "destination": "/mesh2stack/drift/",
+      "permanent": false
     }
   ],
   "rewrites": [

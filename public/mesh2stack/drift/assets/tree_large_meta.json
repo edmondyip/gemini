@@ -1,0 +1,17 @@
+{
+  "name": "tree_large",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 128,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 8192,
+  "strip_height": 64,
+  "z_height_ratio": 2.721,
+  "albedo": "tree_large_albedo.png",
+  "normal": "tree_large_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

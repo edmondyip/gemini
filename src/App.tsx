@@ -17,11 +17,21 @@ function Mesh2StackRedirect() {
   return null;
 }
 
+function Mesh2StackDriftRedirect() {
+  useEffect(() => {
+    window.location.replace(
+      '/mesh2stack/drift/' + window.location.search + window.location.hash
+    );
+  }, []);
+  return null;
+}
+
 export function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/mesh2stack" element={<Mesh2StackRedirect />} />
+        <Route path="/mesh2stack/drift" element={<Mesh2StackDriftRedirect />} />
         <Route path="/mesh2sprite" element={<Mesh2SpriteDemoPage />} />
         <Route path="/pool" element={<SunlitPoolPage />} />
         <Route path="/neon-rain" element={<NeonRainPage />} />

@@ -1,0 +1,17 @@
+{
+  "name": "cone",
+  "action": null,
+  "slice_width": 32,
+  "slice_height": 32,
+  "slice_count": 34,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 1088,
+  "strip_height": 32,
+  "z_height_ratio": 1.0776,
+  "albedo": "cone_albedo.png",
+  "normal": "cone_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

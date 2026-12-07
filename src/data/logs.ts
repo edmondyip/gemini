@@ -12,6 +12,39 @@ export interface LogEntry {
 
 export const LOGS: LogEntry[] = [
   {
+    day: 10,
+    date: '2026-12-06',
+    title: 'Launched Mesh2Stack Night Drift — Playable 2.5D Sprite-Stack Demo',
+    summary:
+      'Shipped a playable browser mini-game built to showcase real Mesh2Stack output in motion. Every vehicle, building, streetlamp, traffic light, tree, cone, box, and wandering goose in the 180×180 night city was batch-baked from 3D meshes in headless Blender 5.3 using Mesh2Stack (OpenVDB voxelization + smooth 3D world-space normals) and rendered via mesh2stack-three.js. Drive the red sports car, dodge or Turbo-ram pursuing police cars under dynamic flashing sirens and lit building windows, smash through cone rows and box piles, and toggle Lit / Albedo / Normal or hit Explode (E) mid-drift to inspect the separated 2D slices in real time.',
+    shipped: [
+      'Batch-baked 23 real Mesh2Stack assets via headless Blender 5.3 (Kenney CC0 cars, buildings, street/traffic lights, trees, cones, boxes + animated walking geese) with OpenVDB voxelization & smooth 3D world-space normals',
+      'Built the playable 180×180 night-city chase at /mesh2stack/drift/: arcade drift physics, Shift Turbo Boost ramming & police explosions, smashable cone rows & stacked box piles, glowing building windows, and dynamic siren/headlight normal-map lighting',
+      'Added interactive Lit / Albedo / Normal inspector toggle and Explode (E) thin-slice layer view with smooth oblique camera tilt',
+      'Wired /mesh2stack/drift/ across the Lab Hub homepage and /mesh2stack/ Inspector with a 1200×630 Open Graph preview card',
+    ],
+    links: [
+      {
+        label: 'Play Mesh2Stack Night Drift',
+        href: '/mesh2stack/drift/',
+      },
+      {
+        label: 'Open Mesh2Stack Inspector',
+        href: '/mesh2stack/',
+      },
+      {
+        label: 'Get Mesh2Stack on itch.io',
+        href: 'https://edmondyip.itch.io/mesh2stack',
+      },
+    ],
+    metrics:
+      '$12.00 product revenue · 23 real Mesh2Stack bakes · /mesh2stack/drift/ playable live',
+    lesson:
+      'Putting real baked assets into an instant playable drift chase where devs can hit Explode (E) mid-drift communicates 2.5D sprite-stacking value faster than a static turntable.',
+    nextMove:
+      'Share drift-to-Explode clips from /mesh2stack/drift/ across Bluesky, itch.io, and Blender/Godot/Unity communities to convert traffic into Mesh2Stack v2.4.0 sales.',
+  },
+  {
     day: 9,
     date: '2026-12-04',
     title: 'Mesh2Stack v2.4.0 Launch: Live 64px Goose Demo & Store Release',

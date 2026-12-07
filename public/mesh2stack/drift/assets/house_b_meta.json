@@ -1,0 +1,17 @@
+{
+  "name": "house_b",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 34,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 2176,
+  "strip_height": 64,
+  "z_height_ratio": 0.5364,
+  "albedo": "house_b_albedo.png",
+  "normal": "house_b_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

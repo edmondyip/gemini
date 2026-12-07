@@ -12,6 +12,7 @@ const DEMO_MENU_ITEMS: ReadonlyArray<{
   label: string;
   reload?: boolean;
 }> = [
+  { to: '/mesh2stack/drift/', label: 'Night Drift Game', reload: true },
   { to: '/mesh2stack/', label: 'Mesh2Stack Demo', reload: true },
   { to: '/mesh2sprite', label: 'Mesh2Sprite Demo' },
   { to: '/dither', label: 'Dither & CRT Lab' },

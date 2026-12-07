@@ -1,0 +1,17 @@
+{
+  "name": "suv",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 27,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 1728,
+  "strip_height": 64,
+  "z_height_ratio": 0.4151,
+  "albedo": "suv_albedo.png",
+  "normal": "suv_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

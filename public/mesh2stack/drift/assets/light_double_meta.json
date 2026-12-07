@@ -1,0 +1,17 @@
+{
+  "name": "light_double",
+  "action": null,
+  "slice_width": 64,
+  "slice_height": 64,
+  "slice_count": 120,
+  "frame_count": 1,
+  "fps": 0,
+  "frame_order": "top_to_bottom",
+  "strip_width": 7680,
+  "strip_height": 64,
+  "z_height_ratio": 1.8715,
+  "albedo": "light_double_albedo.png",
+  "normal": "light_double_normal.png",
+  "normal_space": "world_rgb_01",
+  "render_style": "crisp_voxel"
+}

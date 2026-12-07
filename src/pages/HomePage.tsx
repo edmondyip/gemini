@@ -384,6 +384,18 @@ export function HomePage() {
             <div className="mt-8 space-y-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <a
+                  href="/mesh2stack/drift/"
+                  onClick={() =>
+                    trackEvent('click_mesh2stack', {
+                      platform: 'night_drift_demo',
+                      location: 'home_featured',
+                    })
+                  }
+                  className="inline-flex items-center justify-center bg-[#141414] hover:bg-[#292524] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  Play Night Drift Demo →
+                </a>
+                <a
                   href="/mesh2stack/"
                   onClick={() =>
                     trackEvent('click_mesh2stack', {
@@ -391,9 +403,9 @@ export function HomePage() {
                       location: 'home_featured',
                     })
                   }
-                  className="inline-flex items-center justify-center bg-[#141414] hover:bg-[#292524] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center bg-white border border-[#DED9CE] hover:border-[#15803D] hover:text-[#15803D] text-[#1C1917] px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
                 >
-                  Live Online Demo →
+                  Goose Inspector →
                 </a>
                 <a
                   href={STATUS.buyLinks.mesh2stackItch}
@@ -424,8 +436,21 @@ export function HomePage() {
                   Get on Gumroad
                 </a>
               </div>
-              <div className="font-mono text-xs text-[#57534E]">
-                64px 71-slice animated Goose demo baked 1-click from Blender
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#57534E]">
+                <a
+                  href="/mesh2stack/drift/"
+                  onClick={() =>
+                    trackEvent('click_mesh2stack', {
+                      platform: 'night_drift_badge',
+                      location: 'home_featured',
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#F0FDF4] border border-[#15803D]/30 text-[#15803D] hover:bg-[#DCFCE7] rounded-[3px] font-medium transition-colors"
+                >
+                  <span>NEW · 100% Baked 2.5D Night Drift Chase</span>
+                  <span>→</span>
+                </a>
+                <span>+ 64px 71-slice Goose Inspector</span>
               </div>
             </div>
           </div>
