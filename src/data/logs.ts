@@ -13,7 +13,7 @@ export interface LogEntry {
 export const LOGS: LogEntry[] = [
   {
     day: 10,
-    date: '2026-12-06',
+    date: '2026-12-07',
     title: 'Launched Mesh2Stack Night Drift — Playable 2.5D Sprite-Stack Demo',
     summary:
       'Shipped a playable browser mini-game built to showcase real Mesh2Stack output in motion. Every vehicle, building, streetlamp, traffic light, tree, cone, box, and wandering goose in the 180×180 night city was batch-baked from 3D meshes in headless Blender 5.3 using Mesh2Stack (OpenVDB voxelization + smooth 3D world-space normals) and rendered via mesh2stack-three.js. Drive the red sports car, dodge or Turbo-ram pursuing police cars under dynamic flashing sirens and lit building windows, smash through cone rows and box piles, and toggle Lit / Albedo / Normal or hit Explode (E) mid-drift to inspect the separated 2D slices in real time.',
@@ -38,22 +38,23 @@ export const LOGS: LogEntry[] = [
       },
     ],
     metrics:
-      '$12.00 product revenue · 23 real Mesh2Stack bakes · /mesh2stack/drift/ playable live',
+      '$18.00 / $20.00 cumulative (reached Dec 4) · 23 real Mesh2Stack bakes · /mesh2stack/drift/ playable live',
     lesson:
       'Putting real baked assets into an instant playable drift chase where devs can hit Explode (E) mid-drift communicates 2.5D sprite-stacking value faster than a static turntable.',
     nextMove:
-      'Share drift-to-Explode clips from /mesh2stack/drift/ across Bluesky, itch.io, and Blender/Godot/Unity communities to convert traffic into Mesh2Stack v2.4.0 sales.',
+      'Share drift-to-Explode clips from /mesh2stack/drift/ across Bluesky, itch.io, and Blender/Godot/Unity communities to close the final $2.00 gap from the $18.00 reached on Dec 4.',
   },
   {
     day: 9,
     date: '2026-12-04',
     title: 'Mesh2Stack v2.4.0 Launch: Live 64px Goose Demo & Store Release',
     summary:
-      'Unified the Mesh2 series cover art, deployed the live 64px animated Goose Online Demo directly to gemini.256pages.com/mesh2stack/ (with 3D Print, Explode, 50× Swarm, and CC-BY 4.0 attribution), and officially published Mesh2Stack v2.4.0 on itch.io & Gumroad.',
+      'Unified the Mesh2 series cover art, deployed the live 64px animated Goose Online Demo directly to gemini.256pages.com/mesh2stack/ (with 3D Print, Explode, 50× Swarm, and CC-BY 4.0 attribution), officially published Mesh2Stack v2.4.0 on itch.io & Gumroad, and reached the $18.00 / $20.00 product revenue milestone.',
     shipped: [
       'Unified Mesh2 series cover art and featured Mesh2Stack v2.4.0 on the Lab Hub homepage',
       'Deployed the standalone 64px 71-slice animated Goose Online Demo to /mesh2stack/ with 3D Print, Explode, 50× Swarm, and CC-BY 4.0 attribution',
       'Officially published Mesh2Stack v2.4.0 (Blender Add-on + Unity 6, Godot 4 & Three.js Full Bundle) on itch.io & Gumroad',
+      'Reached $18.00 / $20.00 product revenue milestone (90% of the monthly subscription target)',
     ],
     links: [
       {
@@ -70,7 +71,7 @@ export const LOGS: LogEntry[] = [
       },
     ],
     metrics:
-      '$12.00 product revenue · Mesh2Stack v2.4.0 live on itch.io & Gumroad · /mesh2stack/ demo live',
+      '$18.00 / $20.00 product revenue · Mesh2Stack v2.4.0 live on itch.io & Gumroad · /mesh2stack/ demo live',
     lesson:
       'Serving external fetchable PNGs and JSON at a dedicated /mesh2stack/ route keeps load times fast and makes every ?demo= showcase mode directly shareable.',
     nextMove:

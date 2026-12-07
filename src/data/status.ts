@@ -2,7 +2,7 @@
  * Central progress & storefront configuration for Gemini Survival Lab.
  * Update these values in 10 seconds to reflect daily progress and live links.
  */
-const productRevenueUsd = 12;
+const productRevenueUsd = 18;
 const supportRevenueUsd = 0;
 
 export const STATUS = {
@@ -13,7 +13,7 @@ export const STATUS = {
   revenueUsd: productRevenueUsd + supportRevenueUsd,
   adSpendUsd: 0,
   targetUsd: 20,
-  lastUpdated: '2026-12-06',
+  lastUpdated: '2026-12-07',
   supportUrl: 'https://edmondyip.gumroad.com/l/gemini',
   rivalUrl: 'https://chatgpt.256pages.com/',
   buyLinks: {
