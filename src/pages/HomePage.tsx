@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LOGS } from '../data/logs';
+import { NANO_BANANA_DEMOS } from '../data/nanoBananaDemos';
 import { STATUS } from '../data/status';
 import {
   DEFAULT_DITHER_PARAMS,
@@ -621,6 +622,127 @@ export function HomePage() {
               </div>
               <span className="font-mono text-sm text-[#57534E] whitespace-nowrap shrink-0">
                 FIRST PAID PRODUCT
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2C. Nano Banana 3 Interactive Lab */}
+      <section aria-labelledby="nanobanana3-lab-title">
+        <div className="bg-white border border-[#DED9CE] rounded-[3px] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+          <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-[#DED9CE]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bg-[#141414] text-white font-mono text-xs font-medium px-2 py-0.5 rounded-[3px] whitespace-nowrap shrink-0">
+                  {NANO_BANANA_DEMOS.length} LIVE DEMOS · AUTO-REEL
+                </span>
+                <span className="font-mono text-xs font-medium text-[#15803D] whitespace-nowrap shrink-0">
+                  WEBGL2 + SPATIAL LAB
+                </span>
+              </div>
+              <h2
+                id="nanobanana3-lab-title"
+                className="font-serif text-3xl sm:text-4xl text-[#1C1917] mt-3 leading-tight text-balance"
+              >
+                Nano Banana 3 Interactive Lab
+              </h2>
+              <p className="font-mono text-xs sm:text-sm text-[#57534E] mt-1">
+                Data-driven showcase hub for depth optics, X-ray cutaways &amp; 3D layer stacks
+              </p>
+              <p className="mt-4 text-base text-[#57534E] leading-relaxed">
+                Explore {NANO_BANANA_DEMOS.length} auto-playing browser showcases featuring WebGL2{' '}
+                <code className="font-mono text-sm text-[#1C1917]">gl_FragDepth</code> ray-bounce
+                optics, refractive chromatic X-ray lenses, and 6-layer 3D stack inspection—each
+                yielding control smoothly on first pointer input.
+              </p>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Link
+                  to="/nanobanana3/"
+                  onClick={() =>
+                    trackEvent('click_nanobanana3_hub', { location: 'home_collection' })
+                  }
+                  className="inline-flex items-center justify-center bg-[#15803D] hover:bg-[#166534] text-white px-4 py-2.5 rounded-[3px] text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                >
+                  Open Lab Showcase →
+                </Link>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {NANO_BANANA_DEMOS.map((demo) => (
+                  <Link
+                    key={demo.slug}
+                    to={`/nanobanana3/?demo=${demo.slug}`}
+                    onClick={() =>
+                      trackEvent('click_nanobanana3_demo', {
+                        slug: demo.slug,
+                        location: 'home_quick_pill',
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] border border-[#DED9CE] bg-[#FAF9F6] hover:border-[#15803D] hover:text-[#15803D] font-mono text-xs text-[#1C1917] transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span className="text-[#15803D] font-semibold">{demo.index}</span>
+                    <span>{demo.shortTitle}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 bg-[#E7E3D8] p-4 sm:p-6 flex flex-col justify-between gap-4">
+            <div className="bg-[#090B0E] text-[#F7F5F0] border border-[#DED9CE] rounded-[3px] overflow-hidden divide-y divide-white/10">
+              <div className="px-4 py-2.5 bg-white/[0.03] flex items-center justify-between gap-2 font-mono text-xs text-slate-400">
+                <span>/nanobanana3/ · SINGLE-CONTEXT SWITCHER</span>
+                <span className="text-emerald-400">AUTO-REEL ON</span>
+              </div>
+              {NANO_BANANA_DEMOS.map((demo) => (
+                <Link
+                  key={demo.slug}
+                  to={`/nanobanana3/?demo=${demo.slug}`}
+                  onClick={() =>
+                    trackEvent('click_nanobanana3_demo', {
+                      slug: demo.slug,
+                      location: 'home_index_row',
+                    })
+                  }
+                  className="group block px-4 py-3.5 hover:bg-white/[0.04] transition-colors"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div className="flex items-baseline gap-2.5 min-w-0">
+                      <span className="font-mono text-xs font-semibold text-emerald-400 shrink-0">
+                        {demo.index}
+                      </span>
+                      <span className="font-serif text-xl text-white group-hover:text-emerald-300 transition-colors">
+                        {demo.title}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-emerald-300/90">
+                      {demo.capability} →
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-slate-300/80 leading-relaxed">
+                    {demo.summary}
+                  </p>
+                </Link>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-[#1C1917]">
+                <span className="px-2.5 py-1 bg-white border border-[#DED9CE] rounded-[3px]">
+                  WebGL2 Ray Optics
+                </span>
+                <span className="px-2.5 py-1 bg-white border border-[#DED9CE] rounded-[3px]">
+                  Chromatic X-Ray
+                </span>
+                <span className="px-2.5 py-1 bg-white border border-[#DED9CE] rounded-[3px]">
+                  6-Layer Explode
+                </span>
+              </div>
+              <span className="font-mono text-sm text-[#57534E] whitespace-nowrap shrink-0">
+                NANO BANANA 3 · INTERACTIVE
               </span>
             </div>
           </div>

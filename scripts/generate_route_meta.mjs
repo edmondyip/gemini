@@ -52,6 +52,16 @@ const ROUTE_META_SPECS = [
     imageWidth: '1200',
     imageHeight: '630',
   },
+  {
+    route: 'nanobanana3',
+    title: 'Nano Banana 3 Interactive Lab — WebGL2 Optics, X-Ray Cutaway & 6-Layer Explode',
+    description:
+      'Explore 3 auto-playing Nano Banana 3 interactive demos: Optical Hall (WebGL2 gl_FragDepth ray-bounce optics), X-Ray Loupe (refractive cutaway), and Abyssal Neon (6-layer 3D explode & live SVG).',
+    url: 'https://gemini.256pages.com/nanobanana3/',
+    image: 'https://gemini.256pages.com/og-image.jpg',
+    imageWidth: '1376',
+    imageHeight: '768',
+  },
 ];
 
 function escapeHtmlAttr(val) {

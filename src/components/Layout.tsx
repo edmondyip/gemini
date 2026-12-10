@@ -15,6 +15,7 @@ const DEMO_MENU_ITEMS: ReadonlyArray<{
   { to: '/mesh2stack/drift/', label: 'Night Drift Game', reload: true },
   { to: '/mesh2stack/', label: 'Mesh2Stack Demo', reload: true },
   { to: '/mesh2sprite', label: 'Mesh2Sprite Demo' },
+  { to: '/nanobanana3/', label: 'Nano Banana 3' },
   { to: '/dither', label: 'Dither & CRT Lab' },
   { to: '/neon-rain', label: 'Neon Rain HK' },
   { to: '/pool', label: 'Sunlit Pool' },
@@ -29,8 +30,10 @@ function DemosDropdown({ variant }: DemosDropdownProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
 
-  const isDemoActive = DEMO_MENU_ITEMS.some(
-    (item) => location.pathname === item.to
+  const isDemoActive = DEMO_MENU_ITEMS.some((item) =>
+    item.to === '/nanobanana3/'
+      ? location.pathname.startsWith('/nanobanana3')
+      : location.pathname === item.to
   );
 
   // Close dropdown on route change
@@ -316,6 +319,12 @@ export function Layout({ children }: LayoutProps) {
               className="hover:text-[#1C1917] transition-colors whitespace-nowrap shrink-0"
             >
               Sunlit Pool
+            </Link>
+            <Link
+              to="/nanobanana3/"
+              className="hover:text-[#1C1917] transition-colors whitespace-nowrap shrink-0"
+            >
+              Nano Banana 3
             </Link>
             <Link
               to="/neon-rain"

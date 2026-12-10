@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="ABYSSAL NEON Poster Typography Overlay">
+  <defs>
+    <filter id="cyan-glow" x="-15%" y="-45%" width="130%" height="190%">
+      <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#00F0FF" flood-opacity="0.75" />
+      <feDropShadow dx="0" dy="0" stdDeviation="16" flood-color="#00F0FF" flood-opacity="0.35" />
+    </filter>
+    <style>
+      .title-text {
+        font-family: 'Orbitron', 'Eurostile', 'Rajdhani', 'Montserrat', 'Avenir Next', 'Segoe UI', sans-serif;
+        font-size: 86px;
+        font-weight: 800;
+        letter-spacing: 18px;
+        fill: #FFFFFF;
+        text-anchor: middle;
+      }
+      .subtitle-text {
+        font-family: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', 'Consolas', 'Courier New', monospace;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 9px;
+        fill: #FFB800;
+        text-anchor: middle;
+      }
+      .hud-stroke {
+        fill: none;
+        stroke: #00F0FF;
+        stroke-width: 1.5;
+        stroke-linecap: square;
+      }
+      .hud-label {
+        font-family: 'JetBrains Mono', 'Fira Code', 'SFMono-Regular', 'Consolas', 'Courier New', monospace;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 3px;
+        fill: #00F0FF;
+        opacity: 0.85;
+      }
+    </style>
+  </defs>
+
+  <!-- Minimal Sci-Fi HUD Frame & Micro-Coordinates -->
+  <g id="hud-frame">
+    <!-- Top-Left Corner Bracket -->
+    <path class="hud-stroke" d="M 48 112 L 48 48 L 112 48" />
+    <line class="hud-stroke" x1="48" y1="124" x2="48" y2="136" opacity="0.5" />
+    <text class="hud-label" x="128" y="54" text-anchor="start">11°20'57"N // 142°11'58"E</text>
+
+    <!-- Top-Right Corner Bracket -->
+    <path class="hud-stroke" d="M 1808 48 L 1872 48 L 1872 112" />
+    <line class="hud-stroke" x1="1872" y1="124" x2="1872" y2="136" opacity="0.5" />
+    <text class="hud-label" x="1792" y="54" text-anchor="end">OBS-DECK 09 // 428.4 ATM</text>
+
+    <!-- Bottom-Left Corner Bracket -->
+    <path class="hud-stroke" d="M 48 968 L 48 1032 L 112 1032" />
+    <line class="hud-stroke" x1="48" y1="944" x2="48" y2="956" opacity="0.5" />
+    <text class="hud-label" x="128" y="1028" text-anchor="start">SYS.NOMINAL // BIO-SCAN ACTIVE</text>
+
+    <!-- Bottom-Right Corner Bracket -->
+    <path class="hud-stroke" d="M 1808 1032 L 1872 1032 L 1872 968" />
+    <line class="hud-stroke" x1="1872" y1="944" x2="1872" y2="956" opacity="0.5" />
+    <text class="hud-label" x="1792" y="1028" text-anchor="end">CAM-04 // 4,200M LIVE</text>
+
+    <!-- Subtle Top & Bottom Center Edge Ticks -->
+    <line class="hud-stroke" x1="880" y1="48" x2="1040" y2="48" opacity="0.4" />
+    <line class="hud-stroke" x1="960" y1="42" x2="960" y2="54" opacity="0.7" />
+    <line class="hud-stroke" x1="880" y1="1032" x2="1040" y2="1032" opacity="0.4" />
+    <line class="hud-stroke" x1="960" y1="1026" x2="960" y2="1038" opacity="0.7" />
+
+    <!-- Subtitle Flanking Hairlines -->
+    <line class="hud-stroke" x1="560" y1="199" x2="652" y2="199" opacity="0.55" />
+    <line class="hud-stroke" x1="1268" y1="199" x2="1360" y2="199" opacity="0.55" />
+  </g>
+
+  <!-- Live-Editable Main Title -->
+  <text id="main-title" class="title-text" x="960" y="154" filter="url(#cyan-glow)">ABYSSAL NEON</text>
+
+  <!-- Live-Editable Subtitle -->
+  <text id="sub-title" class="subtitle-text" x="960" y="206">DEPTH 4,200M // SECTOR 09</text>
+</svg>

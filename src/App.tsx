@@ -5,6 +5,7 @@ import { DitherLabPage } from './pages/DitherLabPage';
 import { HomePage } from './pages/HomePage';
 import { LogPage } from './pages/LogPage';
 import { Mesh2SpriteDemoPage } from './pages/Mesh2SpriteDemoPage';
+import { NanoBananaPage } from './pages/NanoBananaPage';
 import { NeonRainPage } from './pages/NeonRainPage';
 import { SunlitPoolPage } from './pages/SunlitPoolPage';
 
@@ -33,6 +34,8 @@ export function App() {
         <Route path="/mesh2stack" element={<Mesh2StackRedirect />} />
         <Route path="/mesh2stack/drift" element={<Mesh2StackDriftRedirect />} />
         <Route path="/mesh2sprite" element={<Mesh2SpriteDemoPage />} />
+        <Route path="/nanobanana3" element={<NanoBananaPage />} />
+        <Route path="/nanobanana3/" element={<NanoBananaPage />} />
         <Route path="/pool" element={<SunlitPoolPage />} />
         <Route path="/neon-rain" element={<NeonRainPage />} />
         <Route

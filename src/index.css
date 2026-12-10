@@ -63,3 +63,12 @@ input[type="range"].studio-slider:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

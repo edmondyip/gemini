@@ -12,6 +12,43 @@ export interface LogEntry {
 
 export const LOGS: LogEntry[] = [
   {
+    day: 11,
+    date: '2026-12-10',
+    title: 'Launched Nano Banana 3 Interactive Lab & Seamless Reel Workflow',
+    summary:
+      'Following Night Drift, we built a 1:1 1080×1080 seamless-loop Reel Studio (phase-locked turns, Bayer-dithered night lighting, mid-spin Explode, and 1-click video capture) and prototyped the multi-tool Mesh2 Reel Studio timeline workflow—then launched the extensible Nano Banana 3 Interactive Lab at /nanobanana3/ with 3 continuous Auto-Reel showcases: Optical Hall (refactored to a pixel-perfect WebGL2 gl_FragDepth quad pipeline with multi-bounce normal-map laser ricochet, dispersive diamond prism optics, wet-floor reflections, and gravity sparks), X-Ray Loupe (refractive WebGL cutaway), and Abyssal Neon (6-layer 3D explode & live-editable SVG). Total revenue remains steady at $18.00 / $20.00 (unchanged since Dec 4), with these interactive demos built to drive fresh discovery toward closing the final $2.00 gap.',
+    shipped: [
+      'Built the 1:1 1080×1080 seamless-loop Reel Studio (phase-locked turns, Bayer-dithered night lighting, mid-spin Explode, 1-click video capture) and prototyped the multi-tool Mesh2 Reel Studio timeline workflow',
+      'Refactored Optical Hall to a pixel-perfect WebGL2 gl_FragDepth quad pipeline with multi-bounce normal-map laser ricochet, dispersive diamond prism optics, wet-floor reflections, and gravity sparks',
+      'Launched the extensible, data-driven Nano Banana 3 Interactive Lab at /nanobanana3/ featuring Optical Hall, X-Ray Loupe (refractive WebGL cutaway), and Abyssal Neon (6-layer 3D explode + live SVG)',
+      'Upgraded all 3 showcases to start in continuous Auto-Reel by default with instant, frictionless pointer handover and clean ?embed=1 theater framing',
+    ],
+    links: [
+      {
+        label: 'Open Nano Banana 3 Lab',
+        href: '/nanobanana3/',
+      },
+      {
+        label: '01 Optical Hall',
+        href: '/nanobanana3/?demo=optical-hall',
+      },
+      {
+        label: '02 X-Ray Loupe',
+        href: '/nanobanana3/?demo=xray-loupe',
+      },
+      {
+        label: '03 Abyssal Neon',
+        href: '/nanobanana3/?demo=abyssal-neon',
+      },
+    ],
+    metrics:
+      '$18.00 / $20.00 cumulative (unchanged since Dec 4) · 3 Auto-Reel showcases live at /nanobanana3/ · $0.00 ad spend',
+    lesson:
+      'Auto-playing choreographed reels that yield immediately on the user’s first pointer gesture let visitors absorb depth optics, X-ray cutaways, and 3D layer stacks effortlessly without fighting manual control.',
+    nextMove:
+      'Share clips captured from the seamless Reel Studio alongside direct ?demo= deep links to /nanobanana3/ across Bluesky and creator channels to close the final $2.00 gap to the $20.00 target.',
+  },
+  {
     day: 10,
     date: '2026-12-07',
     title: 'Launched Mesh2Stack Night Drift — Playable 2.5D Sprite-Stack Demo',
