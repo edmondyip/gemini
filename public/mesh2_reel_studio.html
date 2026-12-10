@@ -141,7 +141,14 @@
       pointer-events: none;
       backdrop-filter: blur(6px);
     }
-    body.clean-record-mode .clean-exit-hint { display: block; }
+    @keyframes cleanHintFade {
+      0%, 72% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    body.clean-record-mode .clean-exit-hint {
+      display: block;
+      animation: cleanHintFade 2.2s ease forwards;
+    }
 
     #reel-canvas {
       display: block;
@@ -1063,6 +1070,11 @@
 
         <!-- Mesh2Smash controls -->
         <div id="ctrl-smash" class="field hidden" style="gap:5px;">
+          <div class="row hidden" id="smash-dir-row">
+            <button type="button" class="btn mini" id="smash-dir-prev">◀ Dir</button>
+            <select id="smash-dir-select" style="flex:1;"></select>
+            <button type="button" class="btn mini" id="smash-dir-next">Dir ▶</button>
+          </div>
           <div class="grid-2">
             <button type="button" class="btn primary" id="smash-trigger">Smash!</button>
             <button type="button" class="btn emerald" id="smash-rewind">Rewind to Intact</button>
@@ -1261,10 +1273,13 @@
         seqTime: 0,
         autoSeamlessLoop: true,
         lockedFrame: null,
+        pendingMeta: null,
         lastRenderInfo: {
           seqUid: null,
           itemId: null,
           frame: 0,
+          cellCol: 0,
+          cellRow: 0,
           phase: "segment",
           closureType: "none",
         },
@@ -1282,6 +1297,7 @@
         stackFrame: 0,
 
         // Smash state
+        smashDir: 0,
         smashFrame: 0,
         smashMode: "loop", // loop | smashing | rewinding | manual
         smashOverrideMode: "none", // none | smashing | rewinding
@@ -1671,6 +1687,7 @@
           fps: 16,
           sliceCount: 1,
           frameCount: 16,
+          directionCount: 1,
           directionLabels: ["0°"],
           albedoCanvas: aC,
           normalCanvas: nC,
@@ -1714,21 +1731,49 @@
         return { cols: 1, rows: 1 };
       }
 
-      function parseMetaIntoConfig(meta, imgW, imgH) {
+      function parseMetaIntoConfig(meta, imgW, imgH, fileName = "") {
         const fw = Number(meta.frame_width || meta.slice_width || meta.cell_size || 0);
         const fh = Number(meta.frame_height || meta.slice_height || meta.cell_size || 0);
 
-        let cols = Number(meta.columns || 0);
-        let rows = Number(meta.rows || 0);
+        const hintText = `${fileName} ${meta.name || ""} ${meta.action || ""} ${meta.preset || ""} ${meta.generator || ""}`.toLowerCase();
+        let toolMode = "mesh2sprite";
+        if (meta.slice_count || meta.slice_width || meta.z_height_ratio || hintText.includes("stack")) {
+          toolMode = "mesh2stack";
+        } else if (
+          meta.fracture_style ||
+          meta.shatter_start_frame !== undefined ||
+          meta.hit_flash_frame !== undefined ||
+          meta.shard_count !== undefined ||
+          meta.impact_juice ||
+          meta.preset ||
+          /(smash|shatter|explode|crumble|debris)/.test(hintText)
+        ) {
+          toolMode = "mesh2smash";
+        }
 
-        if (!cols && fw > 0 && imgW) cols = Math.max(1, Math.round(imgW / fw));
-        if (!rows && fh > 0 && imgH) rows = Math.max(1, Math.round(imgH / fh));
+        const dirCountFromMeta = Number(
+          meta.direction_count ||
+          (Array.isArray(meta.directions) ? meta.directions.length : (typeof meta.directions === "number" ? meta.directions : 0)) ||
+          0
+        );
 
-        if (!cols && Number(meta.slice_count) > 0) cols = Number(meta.slice_count);
-        if (!cols && Number(meta.frames_per_direction) > 0) cols = Number(meta.frames_per_direction);
-        if (!rows && Number(meta.direction_count) > 0) rows = Number(meta.direction_count);
-        if (!rows && typeof meta.directions === "number" && meta.directions > 0) rows = meta.directions;
-        if (!rows && Array.isArray(meta.directions) && meta.directions.length > 0) rows = meta.directions.length;
+        const colsFromFw = fw > 0 && imgW > 0 ? Math.max(1, Math.round(imgW / fw)) : 0;
+        const rowsFromFh = fh > 0 && imgH > 0 ? Math.max(1, Math.round(imgH / fh)) : 0;
+
+        let cols = colsFromFw || Number(meta.columns || 0);
+        let rows = rowsFromFh || Number(meta.rows || 0);
+
+        if (toolMode === "mesh2smash") {
+          if (!cols && Number(meta.frames_per_direction) > 0) cols = Number(meta.frames_per_direction);
+          if (!cols && dirCountFromMeta > 1 && Number(meta.frame_count) > 0) cols = Number(meta.frame_count);
+          if (!rows && dirCountFromMeta > 1) rows = dirCountFromMeta;
+        } else if (toolMode === "mesh2stack") {
+          if (!cols && Number(meta.slice_count) > 0) cols = Number(meta.slice_count);
+          if (!rows && Number(meta.frame_count) > 0) rows = Number(meta.frame_count);
+        } else {
+          if (!cols && Number(meta.frames_per_direction) > 0) cols = Number(meta.frames_per_direction);
+          if (!rows && dirCountFromMeta > 0) rows = dirCountFromMeta;
+        }
 
         if (!cols || !rows) {
           const inferred = inferGridFromImage(imgW, imgH);
@@ -1736,33 +1781,33 @@
           if (!rows) rows = inferred.rows;
         }
 
-        let toolMode = "mesh2sprite";
-        if (meta.slice_count || meta.slice_width || meta.z_height_ratio) {
-          toolMode = "mesh2stack";
-        } else if (meta.fracture_style || meta.shatter_start_frame !== undefined || meta.preset) {
-          toolMode = "mesh2smash";
-        } else if (String(meta.generator || "").toLowerCase().includes("smash")) {
-          toolMode = "mesh2smash";
-        } else if (String(meta.generator || "").toLowerCase().includes("stack")) {
-          toolMode = "mesh2stack";
-        }
+        const fps = Number(meta.fps || (toolMode === "mesh2smash" ? 16 : 10));
+        const sliceCount = Number(meta.slice_count || (toolMode === "mesh2stack" ? cols : 1));
+        const isMultiSmash = toolMode === "mesh2smash" && dirCountFromMeta > 1;
+        const frameCount = Number(
+          toolMode === "mesh2stack"
+            ? (meta.frame_count || rows)
+            : toolMode === "mesh2smash"
+              ? (isMultiSmash
+                  ? (meta.frames_per_direction || meta.frame_count || cols)
+                  : (meta.frame_count || meta.shard_count || cols * rows))
+              : (meta.frame_count || meta.frames_per_direction || cols)
+        );
+
+        const directionCount = toolMode === "mesh2smash"
+          ? (dirCountFromMeta > 1 ? dirCountFromMeta : 1)
+          : (dirCountFromMeta || rows);
 
         let directionLabels = [];
-        if (Array.isArray(meta.directions) && meta.directions.length > 0) {
+        if (toolMode === "mesh2smash" && directionCount <= 1) {
+          directionLabels = ["Single (1 dir)"];
+        } else if (Array.isArray(meta.directions) && meta.directions.length > 0) {
           directionLabels = meta.directions.map((d, idx) =>
             typeof d === "object" && d !== null ? String(d.label || `Dir ${idx}`) : String(d)
           );
         } else {
           for (let r = 0; r < rows; r++) directionLabels.push(`Row ${r}`);
         }
-
-        const fps = Number(meta.fps || (toolMode === "mesh2smash" ? 16 : 10));
-        const sliceCount = Number(meta.slice_count || (toolMode === "mesh2stack" ? cols : 1));
-        const frameCount = Number(
-          toolMode === "mesh2stack"
-            ? (meta.frame_count || rows)
-            : (meta.frame_count || meta.frames_per_direction || (toolMode === "mesh2smash" ? cols * rows : cols))
-        );
 
         return {
           name: meta.name || meta.action || meta.preset || null,
@@ -1772,6 +1817,7 @@
           fps: Math.max(1, Math.min(60, fps)),
           sliceCount: Math.max(1, sliceCount),
           frameCount: Math.max(1, frameCount),
+          directionCount: Math.max(1, directionCount),
           directionLabels,
           pivotPx: Array.isArray(meta.pivot_px) ? meta.pivot_px : null,
         };
@@ -1838,11 +1884,22 @@
 
         if (imgFiles.length === 0) {
           if (parsedMeta) {
-            applyMetaToActiveItem(parsedMeta);
+            const cur = getActiveItem();
+            if (cur && !cur.isDemo) {
+              applyMetaToActiveItem(parsedMeta);
+            } else {
+              state.pendingMeta = parsedMeta;
+              setNotice(`Buffered metadata "${jsonFiles[0].name}" — drop its PNG next to auto-apply.`);
+            }
           } else {
             setNotice("Please provide an Albedo PNG image (Normal & JSON are optional).", true);
           }
           return;
+        }
+
+        if (!parsedMeta && state.pendingMeta) {
+          parsedMeta = state.pendingMeta;
+          state.pendingMeta = null;
         }
 
         // Classify images: Albedo required; Normal optional
@@ -1871,20 +1928,22 @@
 
           const baseName = stripAssetSuffix(albedoFile.name) || "Custom Sheet";
           const inferred = inferGridFromImage(albedoImg.width, albedoImg.height);
+          const isSmashName = /(smash|shatter|explode|crumble|debris)/i.test(albedoFile.name);
           let cfg = {
             name: baseName,
-            toolMode: "mesh2sprite",
+            toolMode: isSmashName ? "mesh2smash" : "mesh2sprite",
             cols: inferred.cols,
             rows: inferred.rows,
-            fps: 10,
+            fps: isSmashName ? 16 : 10,
             sliceCount: 1,
-            frameCount: inferred.cols,
+            frameCount: isSmashName ? inferred.cols * inferred.rows : inferred.cols,
+            directionCount: isSmashName ? 1 : inferred.rows,
             directionLabels: Array.from({ length: inferred.rows }, (_, i) => `Row ${i}`),
             pivotPx: null,
           };
 
           if (parsedMeta) {
-            const metaCfg = parseMetaIntoConfig(parsedMeta, albedoImg.width, albedoImg.height);
+            const metaCfg = parseMetaIntoConfig(parsedMeta, albedoImg.width, albedoImg.height, albedoFile.name);
             cfg = {
               ...cfg,
               ...metaCfg,
@@ -1902,19 +1961,21 @@
             fps: cfg.fps,
             sliceCount: cfg.sliceCount,
             frameCount: cfg.frameCount,
+            directionCount: cfg.directionCount || 1,
             directionLabels: cfg.directionLabels,
             pivotPx: cfg.pivotPx,
             texA: uploadTexture(albedoImg),
             texN: normalImg ? uploadTexture(normalImg) : null,
             hasNormal: Boolean(normalImg),
             hasMeta: Boolean(parsedMeta),
+            rawMeta: parsedMeta || null,
             albedoSource: albedoImg,
             width: albedoImg.width,
             height: albedoImg.height,
           };
 
           state.items.push(item);
-          const entry = addItemToTimeline(item);
+          const entry = addItemToTimeline(item, item.toolMode === "mesh2smash" ? 0.35 : 0);
           selectTimelineEntry(entry.uid, true);
           setNotice(
             `Loaded "${item.name}" (${item.width}×${item.height}, ${item.cols}×${item.rows})` +
@@ -1956,17 +2017,27 @@
       function applyMetaToActiveItem(meta) {
         const item = getActiveItem();
         if (!item || !meta) return;
-        const cfg = parseMetaIntoConfig(meta, item.width, item.height);
+        const cfg = parseMetaIntoConfig(meta, item.width, item.height, item.name);
         item.toolMode = cfg.toolMode;
         item.cols = cfg.cols;
         item.rows = cfg.rows;
         item.fps = cfg.fps;
         item.sliceCount = cfg.sliceCount;
         item.frameCount = cfg.frameCount;
+        item.directionCount = cfg.directionCount || 1;
         item.directionLabels = cfg.directionLabels;
         item.pivotPx = cfg.pivotPx;
         item.hasMeta = true;
+        item.rawMeta = meta;
         if (cfg.name) item.name = cfg.name;
+        const maxIdx = getMaxFrameIndex(item);
+        state.timeline.forEach((en) => {
+          if (en.itemId === item.id) {
+            en.startFrame = 0;
+            en.endFrame = maxIdx;
+            if (item.toolMode === "mesh2smash" && !en.holdEndSec) en.holdEndSec = 0.35;
+          }
+        });
         resetMotionForItem(item);
         syncUI();
         setNotice(`Applied metadata JSON to "${item.name}".`);
@@ -1984,11 +2055,18 @@
         return state.items.find((x) => x.id === state.activeId) || state.items[0] || null;
       }
 
+      function isMultiDirSmash(item) {
+        return Boolean(item && item.toolMode === "mesh2smash" && ((item.directionCount || 1) > 1));
+      }
+
       function getMaxFrameIndex(item) {
         if (!item) return 0;
         if (item.toolMode === "mesh2sprite") return Math.max(0, item.cols - 1);
         if (item.toolMode === "mesh2stack") return Math.max(0, item.rows - 1);
-        return Math.max(0, item.cols * item.rows - 1);
+        if (isMultiDirSmash(item)) {
+          return Math.max(0, Math.min(item.cols, item.frameCount || item.cols) - 1);
+        }
+        return Math.max(0, Math.min(item.cols * item.rows, item.frameCount || item.cols * item.rows) - 1);
       }
 
       function getSelectedTimelineEntry() {
@@ -2093,6 +2171,7 @@
         state.spriteFrame = 0;
         state.stackFrame = 0;
         state.stackSliceLimit = item.sliceCount || item.cols || 1;
+        state.smashDir = 0;
         state.smashFrame = 0;
         state.smashPhaseT = 0;
         state.smashFlash = 0;
@@ -2120,6 +2199,7 @@
         state.smashOverrideMode = "smashing";
         state.smashMode = "smashing";
         state.smashPhaseT = 0;
+        state.smashDir = 0;
         state.smashFrame = 0;
         state.smashFlash = 1.0;
         state.smashShake = 1.0;
@@ -2128,7 +2208,7 @@
       function triggerRewind() {
         const item = getActiveItem();
         if (!item) return;
-        const last = Math.max(0, item.cols * item.rows - 1);
+        const last = getMaxFrameIndex(item);
         state.lockedFrame = null;
         state.smashOverrideMode = "rewinding";
         state.smashRewindFrom = state.smashFrame > 0 ? state.smashFrame : last;
@@ -2485,7 +2565,7 @@
         // Handle explicit Smash/Rewind button overrides
         if (state.smashOverrideMode !== "none") {
           const item = getActiveItem();
-          const last = item ? Math.max(0, item.cols * item.rows - 1) : 15;
+          const last = item ? getMaxFrameIndex(item) : 15;
           if (state.smashOverrideMode === "smashing") {
             state.smashPhaseT += dt;
             const p = Math.min(1, state.smashPhaseT / 0.95);
@@ -2507,7 +2587,8 @@
             state.smashFlash = 0;
             state.smashShake = 0;
             if (rp >= 1) {
-              state.smashFrame = 0;
+              state.smashDir = 0;
+        state.smashFrame = 0;
               state.smashOverrideMode = "none";
               state.smashMode = "manual";
               state.lockedFrame = 0;
@@ -2646,23 +2727,33 @@
       }
 
       function renderItemPoseToGL(item, frame, opts = {}) {
-        if (!item) return;
+        if (!item) return { col: 0, row: 0 };
         if (item.toolMode === "mesh2sprite") {
           const col = Math.max(0, Math.min(item.cols - 1, frame));
           const row = Math.max(0, Math.min(item.rows - 1, state.spriteDir));
           renderSpriteGL(item, col, row, 0);
+          return { col, row };
         } else if (item.toolMode === "mesh2stack") {
           const row = Math.max(0, Math.min(item.rows - 1, frame));
           const slices = opts.sliceLimit ?? state.stackSliceLimit;
           const explode = opts.explodePct ?? state.stackExplode;
           const angle = opts.angleDeg ?? state.stackAngleDeg;
           renderStackGL(item, row, slices, explode, angle);
+          return { col: 0, row };
         } else {
-          const total = Math.max(1, item.cols * item.rows);
-          const f = Math.max(0, Math.min(total - 1, frame));
-          const col = f % item.cols;
-          const row = Math.floor(f / item.cols);
+          const maxIdx = getMaxFrameIndex(item);
+          const f = Math.max(0, Math.min(maxIdx, frame));
+          let col = 0;
+          let row = 0;
+          if (isMultiDirSmash(item)) {
+            col = Math.max(0, Math.min(item.cols - 1, f));
+            row = Math.max(0, Math.min(item.rows - 1, state.smashDir));
+          } else {
+            col = f % item.cols;
+            row = Math.floor(f / item.cols);
+          }
           renderSpriteGL(item, col, row, opts.flash || 0);
+          return { col, row };
         }
       }
 
@@ -2680,12 +2771,12 @@
           drawFrame = state.smashFrame;
           shakeX = state.smashShake;
           shakeY = state.smashShake * 0.55;
-          renderItemPoseToGL(activeItem, drawFrame, { flash: state.smashFlash });
-          state.lastRenderInfo = { seqUid: state.selectedSeqUid, itemId: activeItem.id, frame: drawFrame, phase: "manual-smash", closureType: "none" };
+          const cell = renderItemPoseToGL(activeItem, drawFrame, { flash: state.smashFlash });
+          state.lastRenderInfo = { seqUid: state.selectedSeqUid, itemId: activeItem.id, frame: drawFrame, cellCol: cell.col, cellRow: cell.row, phase: "manual-smash", closureType: "none" };
         } else if (state.lockedFrame !== null && activeItem) {
           drawFrame = Math.max(0, Math.min(getMaxFrameIndex(activeItem), state.lockedFrame));
-          renderItemPoseToGL(activeItem, drawFrame, {});
-          state.lastRenderInfo = { seqUid: state.selectedSeqUid, itemId: activeItem.id, frame: drawFrame, phase: "locked", closureType: "none" };
+          const cell = renderItemPoseToGL(activeItem, drawFrame, {});
+          state.lastRenderInfo = { seqUid: state.selectedSeqUid, itemId: activeItem.id, frame: drawFrame, cellCol: cell.col, cellRow: cell.row, phase: "locked", closureType: "none" };
         } else {
           ev = evaluateSequence(state.seqTime);
           if (ev) {
@@ -2699,27 +2790,30 @@
             else if (activeItem.toolMode === "mesh2stack") state.stackFrame = drawFrame;
             else state.smashFrame = drawFrame;
 
+            let cell = { col: 0, row: 0 };
             if (blendTo && blendTo.alpha > 0.001) {
-              renderItemPoseToGL(activeItem, drawFrame, ev);
+              cell = renderItemPoseToGL(activeItem, drawFrame, ev);
               blendCtx.clearRect(0, 0, GL_SIZE, GL_SIZE);
               blendCtx.imageSmoothingEnabled = false;
               blendCtx.drawImage(glCanvas, 0, 0, GL_SIZE, GL_SIZE);
 
               renderItemPoseToGL(blendTo.item, blendTo.frame, blendTo);
             } else {
-              renderItemPoseToGL(activeItem, drawFrame, ev);
+              cell = renderItemPoseToGL(activeItem, drawFrame, ev);
             }
 
             state.lastRenderInfo = {
               seqUid: ev.seg.uid,
               itemId: activeItem.id,
               frame: drawFrame,
+              cellCol: cell.col,
+              cellRow: cell.row,
               phase: ev.phase,
               closureType: ev.closureType,
             };
           } else if (activeItem) {
-            renderItemPoseToGL(activeItem, 0, {});
-            state.lastRenderInfo = { seqUid: null, itemId: activeItem.id, frame: 0, phase: "idle", closureType: "none" };
+            const cell = renderItemPoseToGL(activeItem, 0, {});
+            state.lastRenderInfo = { seqUid: null, itemId: activeItem.id, frame: 0, cellCol: cell.col, cellRow: cell.row, phase: "idle", closureType: "none" };
           }
         }
 
@@ -2943,6 +3037,9 @@
             } else if (item.toolMode === "mesh2stack") {
               sx = Math.floor(item.cols / 2) * cellW;
               sy = f * cellH;
+            } else if (isMultiDirSmash(item)) {
+              sx = f * cellW;
+              sy = Math.min(item.rows - 1, state.smashDir) * cellH;
             } else {
               sx = (f % item.cols) * cellW;
               sy = Math.floor(f / item.cols) * cellH;
@@ -3047,10 +3144,40 @@
         document.getElementById("stack-play").textContent = state.seqPlaying && state.lockedFrame === null ? "Pause" : "Play";
 
         // Smash controls
-        const smashTotal = Math.max(1, item.cols * item.rows);
+        const multiSmash = isMultiDirSmash(item);
+        const smashDirRow = document.getElementById("smash-dir-row");
+        const smashDirSel = document.getElementById("smash-dir-select");
+        const smashDirPrev = document.getElementById("smash-dir-prev");
+        const smashDirNext = document.getElementById("smash-dir-next");
+        smashDirRow.classList.toggle("hidden", item.toolMode !== "mesh2smash");
+        smashDirSel.innerHTML = "";
+        if (multiSmash) {
+          for (let r = 0; r < item.rows; r++) {
+            const opt = document.createElement("option");
+            opt.value = String(r);
+            opt.textContent = (item.directionLabels && item.directionLabels[r]) || `Dir ${r}`;
+            smashDirSel.appendChild(opt);
+          }
+          state.smashDir = Math.max(0, Math.min(item.rows - 1, state.smashDir));
+          smashDirSel.value = String(state.smashDir);
+          smashDirSel.disabled = false;
+          smashDirPrev.disabled = false;
+          smashDirNext.disabled = false;
+        } else {
+          const opt = document.createElement("option");
+          opt.value = "0";
+          opt.textContent = "Single (1 dir)";
+          smashDirSel.appendChild(opt);
+          state.smashDir = 0;
+          smashDirSel.value = "0";
+          smashDirSel.disabled = true;
+          smashDirPrev.disabled = true;
+          smashDirNext.disabled = true;
+        }
+        const smashMax = getMaxFrameIndex(item);
         const smRange = document.getElementById("smash-frame-range");
-        smRange.max = String(Math.max(0, smashTotal - 1));
-        smRange.value = String(Math.min(smashTotal - 1, state.smashFrame));
+        smRange.max = String(smashMax);
+        smRange.value = String(Math.min(smashMax, state.smashFrame));
         document.getElementById("smash-auto-loop").checked = state.smashAutoLoop;
 
         // Frame range inputs & Frame Strip
@@ -3134,8 +3261,8 @@
           document.getElementById("stack-angle-lbl").textContent = `${Math.round(state.stackAngleDeg)}°`;
           document.getElementById("stack-angle").value = String(Math.round(state.stackAngleDeg));
         } else {
-          const total = Math.max(1, item.cols * item.rows);
-          document.getElementById("lbl-frame-readout").textContent = `F ${state.smashFrame}/${total - 1}`;
+          const maxIdx = getMaxFrameIndex(item);
+          document.getElementById("lbl-frame-readout").textContent = `F ${state.smashFrame}/${maxIdx}`;
           document.getElementById("smash-frame-lbl").textContent = String(state.smashFrame);
           document.getElementById("smash-frame-range").value = String(state.smashFrame);
         }
@@ -3362,9 +3489,21 @@
         document.getElementById("btn-auto-grid").addEventListener("click", () => {
           const item = getActiveItem();
           if (!item) return;
+          if (item.rawMeta) {
+            applyMetaToActiveItem(item.rawMeta);
+            return;
+          }
           const g = inferGridFromImage(item.width, item.height);
           item.cols = g.cols;
           item.rows = g.rows;
+          item.frameCount = item.toolMode === "mesh2stack" ? g.rows : (item.toolMode === "mesh2smash" ? g.cols * g.rows : g.cols);
+          const maxIdx = getMaxFrameIndex(item);
+          state.timeline.forEach((en) => {
+            if (en.itemId === item.id) {
+              en.startFrame = 0;
+              en.endFrame = maxIdx;
+            }
+          });
           syncUI();
           setNotice(`Auto-inferred grid ${g.cols}×${g.rows} for ${item.width}×${item.height}.`);
         });
@@ -3549,6 +3688,22 @@
         });
 
         // Smash controls
+        document.getElementById("smash-dir-select").addEventListener("change", (e) => {
+          state.smashDir = parseInt(e.target.value, 10) || 0;
+          syncUI();
+        });
+        document.getElementById("smash-dir-prev").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.smashDir = (state.smashDir - 1 + item.rows) % item.rows;
+          syncUI();
+        });
+        document.getElementById("smash-dir-next").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.smashDir = (state.smashDir + 1) % item.rows;
+          syncUI();
+        });
         document.getElementById("smash-trigger").addEventListener("click", triggerSmash);
         document.getElementById("smash-rewind").addEventListener("click", triggerRewind);
         document.getElementById("smash-auto-loop").addEventListener("change", (e) => {
@@ -3562,7 +3717,7 @@
         document.getElementById("smash-step-prev").addEventListener("click", () => {
           const item = getActiveItem();
           if (!item) return;
-          const total = Math.max(1, item.cols * item.rows);
+          const total = getMaxFrameIndex(item) + 1;
           state.smashAutoLoop = false;
           state.smashOverrideMode = "none";
           state.smashMode = "manual";
@@ -3574,7 +3729,7 @@
         document.getElementById("smash-step-next").addEventListener("click", () => {
           const item = getActiveItem();
           if (!item) return;
-          const total = Math.max(1, item.cols * item.rows);
+          const total = getMaxFrameIndex(item) + 1;
           state.smashAutoLoop = false;
           state.smashOverrideMode = "none";
           state.smashMode = "manual";
@@ -3718,6 +3873,7 @@
             spriteFrame: state.spriteFrame,
             stackExplode: state.stackExplode,
             stackSliceLimit: state.stackSliceLimit,
+            smashDir: state.smashDir,
             smashFrame: state.smashFrame,
             smashMode: state.smashMode,
             smashOverrideMode: state.smashOverrideMode,
@@ -3733,6 +3889,8 @@
               cols: it.cols,
               rows: it.rows,
               fps: it.fps,
+              frameCount: it.frameCount,
+              directionCount: it.directionCount,
               hasNormal: it.hasNormal,
               hasMeta: it.hasMeta,
               width: it.width,
