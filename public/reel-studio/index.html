@@ -1,0 +1,3788 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mesh2 Reel Studio — 1:1 WebGL Sprite, Stack &amp; Smash Stage</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%23EA580C'/></svg>" />
+  <style>
+    :root {
+      --bg: #0c0f15;
+      --panel: #131720;
+      --panel-2: #191f2b;
+      --panel-3: #202838;
+      --border: rgba(148, 163, 184, 0.2);
+      --border-strong: rgba(148, 163, 184, 0.36);
+      --ink: #f1f5f9;
+      --ink-muted: #94a3b8;
+      --accent: #f97316;
+      --accent-dim: rgba(249, 115, 22, 0.16);
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --rose: #fb7185;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .studio-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .main-column {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .stage-area {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #161b26 0%, #090c11 100%);
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 560px;
+      height: 560px;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #0d1016;
+      cursor: crosshair;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .canvas-frame.bg-transparent {
+      background-color: #161b24;
+      background-image:
+        linear-gradient(45deg, #212836 25%, transparent 25%),
+        linear-gradient(-45deg, #212836 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #212836 75%),
+        linear-gradient(-45deg, transparent 75%, #212836 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    body.sidebar-hidden .sidebar { display: none; }
+    body.clean-record-mode .sidebar,
+    body.clean-record-mode .stage-topbar,
+    body.clean-record-mode .timeline-dock {
+      display: none;
+    }
+
+    .stage-topbar {
+      height: 36px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .stage-topbar-left, .stage-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .stage-status-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clean-exit-hint {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      z-index: 40;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 18, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(241, 245, 249, 0.72);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    body.clean-record-mode .clean-exit-hint { display: block; }
+
+    #reel-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .sidebar {
+      flex-shrink: 0;
+      height: 100%;
+      background: var(--panel);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 10px;
+      gap: 7px;
+    }
+    .sidebar-left {
+      width: 260px;
+      border-right: 1px solid var(--border);
+    }
+    .sidebar-right {
+      width: 280px;
+      border-left: 1px solid var(--border);
+    }
+
+    .sb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+    }
+
+    .badge-1080 {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .group {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .group-title {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .clip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 104px;
+      overflow-y: auto;
+    }
+
+    .clip-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(12, 15, 21, 0.55);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .clip-item:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .clip-item.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .clip-name {
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clip-tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1.5px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .tag-sprite { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3); }
+    .tag-stack { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.3); }
+    .tag-smash { background: rgba(249, 115, 22, 0.16); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.32); }
+
+    .drop-cta {
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 7px;
+      padding: 6px 8px;
+      background: rgba(56, 189, 248, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .drop-cta:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .drop-cta strong { font-size: 11px; color: #e0f2fe; }
+    .drop-cta span { font-size: 10px; color: var(--ink-muted); }
+
+    .status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: rgba(12, 15, 21, 0.5);
+      color: var(--ink-muted);
+    }
+    .pill.ok {
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+    .pill.warn {
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.32);
+      background: rgba(251, 191, 36, 0.1);
+    }
+
+    .row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+    }
+
+    .seg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    #bg-presets .btn {
+      flex: 1 1 30%;
+      padding: 4px 5px;
+      font-size: 10px;
+      letter-spacing: -0.01em;
+    }
+    .seg-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    button.btn, label.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(12, 15, 21, 0.65);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    button.btn:hover, label.btn:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    button.btn.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: #fff;
+    }
+    button.btn.primary {
+      border-color: #ea580c;
+      background: #ea580c;
+      color: #fff;
+    }
+    button.btn.primary:hover {
+      background: #f97316;
+    }
+    button.btn.emerald {
+      border-color: #059669;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    button.btn.emerald:hover {
+      background: rgba(16, 185, 129, 0.3);
+    }
+    button.btn.mini, label.btn.mini {
+      padding: 4px 5px;
+      font-size: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .field label, .field-label {
+      font-size: 10px;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .val-mono {
+      font-family: var(--font-mono);
+      color: var(--ink);
+      font-size: 10px;
+    }
+
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 4px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #0d1017;
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: var(--cyan);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-row input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .notice {
+      font-size: 10.5px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(12, 15, 21, 0.55);
+      border: 1px solid var(--border);
+    }
+    .notice.error {
+      color: #fecdd3;
+      border-color: rgba(251, 113, 133, 0.4);
+      background: rgba(251, 113, 133, 0.1);
+    }
+
+    .hidden { display: none !important; }
+
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 14, 22, 0.84);
+      border: 3px dashed var(--cyan);
+      pointer-events: none;
+    }
+    .drop-overlay.active { display: flex; }
+    .drop-box {
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 10px;
+      padding: 24px 32px;
+      text-align: center;
+      max-width: 420px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+    }
+    .drop-box h2 { font-size: 16px; margin-bottom: 6px; color: #fff; }
+    .drop-box p { font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+
+    /* Bottom Sequence Timeline Dock */
+    .timeline-dock {
+      height: 152px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 7px 12px 9px;
+      gap: 6px;
+      user-select: none;
+    }
+
+    .tl-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .tl-head-left, .tl-head-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .tl-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .tl-timecode {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      background: rgba(12, 15, 21, 0.72);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 5px;
+    }
+
+    .tl-badge-loop {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      padding: 3px 8px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .tl-badge-loop.hard {
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.12);
+      border-color: rgba(251, 191, 36, 0.32);
+    }
+
+    .tl-track-shell {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: #0b0e14;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+
+    .tl-ruler {
+      height: 18px;
+      flex-shrink: 0;
+      position: relative;
+      background: #101520;
+      border-bottom: 1px solid var(--border);
+      cursor: ew-resize;
+    }
+
+    .tl-ruler-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid rgba(148, 163, 184, 0.25);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--ink-muted);
+      padding-left: 3px;
+      line-height: 17px;
+      pointer-events: none;
+    }
+
+    .tl-track {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      padding: 6px;
+      gap: 4px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      cursor: pointer;
+    }
+
+    .tl-block {
+      position: relative;
+      min-width: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(180deg, #1b2232 0%, #141a26 100%);
+      cursor: grab;
+      transition: border-color 0.12s ease, transform 0.12s ease, background 0.12s ease;
+      overflow: hidden;
+    }
+    .tl-block:hover { border-color: var(--cyan); }
+    .tl-block.selected {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.2) 0%, rgba(25, 31, 43, 0.95) 100%);
+    }
+    .tl-block.dragging { opacity: 0.45; }
+    .tl-block.drag-over {
+      border-color: var(--cyan);
+      box-shadow: inset 3px 0 0 var(--cyan);
+    }
+
+    .tl-block-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .tl-block-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tl-block-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--ink-muted);
+    }
+
+    .tl-block-actions {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .tl-mini-btn {
+      border: 1px solid var(--border);
+      background: rgba(12, 15, 21, 0.72);
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 4px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .tl-mini-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+    .tl-mini-btn.del:hover { color: #fecdd3; border-color: var(--rose); }
+
+    .tl-closure-pill {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-width: 72px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px dashed rgba(52, 211, 153, 0.48);
+      background: rgba(16, 185, 129, 0.08);
+      color: #6ee7b7;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-align: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .tl-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(249, 115, 22, 0.9);
+      pointer-events: none;
+      z-index: 8;
+      left: 0;
+    }
+    .tl-playhead::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -4px;
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    /* Frame Range & Visual Strip */
+    .frame-range-box {
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      margin-top: 1px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .frame-strip {
+      display: flex;
+      gap: 3px;
+      overflow-x: auto;
+      padding: 3px;
+      border-radius: 6px;
+      background: #0b0e14;
+      border: 1px solid var(--border);
+    }
+    .frame-tile {
+      flex: 0 0 auto;
+      width: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 2px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #131823;
+      cursor: pointer;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      opacity: 0.55;
+      transition: all 0.1s ease;
+    }
+    .frame-tile.in-range {
+      opacity: 1;
+      border-color: rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--ink);
+    }
+    .frame-tile.is-start { box-shadow: inset 2px 0 0 var(--emerald); }
+    .frame-tile.is-end { box-shadow: inset -2px 0 0 var(--amber); }
+    .frame-tile.is-active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+      color: #fff;
+      opacity: 1;
+    }
+    .frame-tile canvas {
+      width: 24px;
+      height: 24px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="drop-overlay" id="drop-overlay">
+    <div class="drop-box">
+      <h2>Drop Mesh2 Assets</h2>
+      <p>Drop an Albedo PNG (required) plus optional Normal Map PNG and <code>_meta.json</code>.<br/>Works for Mesh2Sprite, Mesh2Stack, and Mesh2Smash.</p>
+    </div>
+  </div>
+
+  <div class="studio-shell">
+    <!-- Left Sidebar (260px): Assets, Stage & Branding -->
+    <aside class="sidebar sidebar-left" id="sidebar-left">
+      <div class="sb-head">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>MESH2 REEL STUDIO</span>
+        </div>
+        <span class="badge-1080" id="stage-res-badge">1080×1080</span>
+      </div>
+
+      <!-- 1. Clips & Asset Loader -->
+      <section class="group">
+        <div class="group-head">
+          <span class="group-title">Clips &amp; Assets</span>
+          <button type="button" class="btn mini" id="btn-export-png" title="Download Stage PNG">Export PNG</button>
+        </div>
+
+        <div class="clip-list" id="clip-list"></div>
+
+        <label class="drop-cta" for="file-input" id="drop-cta">
+          <strong>+ Load / Drop PNG &amp; JSON</strong>
+          <span>Albedo required · Normal &amp; JSON optional</span>
+        </label>
+        <input id="file-input" type="file" multiple accept="image/png,image/webp,image/jpeg,.json" class="hidden" />
+
+        <div class="status-pills" id="asset-pills"></div>
+
+        <div class="row" style="gap:4px;">
+          <label class="btn mini" style="flex:1" for="normal-input">+ Normal</label>
+          <input id="normal-input" type="file" accept="image/png,image/webp,image/jpeg" class="hidden" />
+          <button type="button" class="btn mini" id="btn-clear-normal">Clear N</button>
+          <label class="btn mini" style="flex:1" for="json-input">+ JSON</label>
+          <input id="json-input" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+
+        <div class="notice hidden" id="loader-notice"></div>
+      </section>
+
+      <!-- 2. Stage, Ratio & Top-Left Badge -->
+      <section class="group">
+        <div class="group-head">
+          <span class="group-title">Stage &amp; Badge</span>
+          <span class="val-mono" id="lbl-zoom">1.00×</span>
+        </div>
+
+        <div class="field">
+          <span class="field-label">Aspect Ratio</span>
+          <div class="seg-3" id="aspect-presets">
+            <button type="button" class="btn active" id="aspect-1-1" data-aspect="1:1">1:1</button>
+            <button type="button" class="btn" id="aspect-9-16" data-aspect="9:16">9:16</button>
+            <button type="button" class="btn" id="aspect-16-9" data-aspect="16:9">16:9</button>
+          </div>
+        </div>
+
+        <div class="seg" id="bg-presets">
+          <button type="button" class="btn active" id="bg-dark-grid" data-bg="dark-grid">Dark Grid</button>
+          <button type="button" class="btn" id="bg-pure-dark" data-bg="pure-dark">Pure Dark</button>
+          <button type="button" class="btn" id="bg-soft-light" data-bg="soft-light">Soft Light</button>
+          <button type="button" class="btn" id="bg-white-room" data-bg="white-room">White Room</button>
+          <button type="button" class="btn" id="bg-transparent" data-bg="transparent">Transparent</button>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Top-Left Badge</span>
+            <label class="toggle-row" style="gap:4px;font-size:10px;">
+              <input id="label-visible" type="checkbox" checked />
+              <span>Show</span>
+            </label>
+          </div>
+          <input id="badge-title-input" type="text" value="Mesh2 Studio" placeholder="Title line (e.g. Mesh2 Studio)" />
+          <input id="badge-sub-input" type="text" value="gemini.256pages.com" placeholder="Subline (e.g. gemini.256pages.com)" />
+        </div>
+
+        <label class="toggle-row" style="font-size:10.5px;">
+          <span>Floor Shadow</span>
+          <input id="floor-shadow-toggle" type="checkbox" checked />
+        </label>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Stage Scale</span>
+            <span class="val-mono" id="lbl-scale">100%</span>
+          </div>
+          <input id="range-zoom" type="range" min="0.55" max="1.6" step="0.05" value="1.0" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Column: Topbar + Stage + Bottom Sequence Timeline -->
+    <div class="main-column">
+      <header class="stage-topbar" id="stage-topbar">
+        <div class="stage-topbar-left">
+          <span class="stage-status-pill" id="stage-status-pill">1:1 · 1080×1080 · Dark Grid</span>
+        </div>
+        <div class="stage-topbar-right">
+          <button type="button" class="btn mini" id="btn-toggle-sidebar" title="Toggle Side Panels (H)">Hide Panels [H]</button>
+          <button type="button" class="btn mini" id="btn-clean-record" title="Hide all UI chrome for recording (R / Esc)">Clean Record [R]</button>
+          <button type="button" class="btn mini primary" id="btn-record-video" title="Record Canvas Video (WebM)">Record Video</button>
+        </div>
+      </header>
+
+      <main class="stage-area">
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="reel-canvas" width="1080" height="1080"></canvas>
+        </div>
+      </main>
+      <div class="clean-exit-hint">Press Esc or R to exit Clean Record</div>
+
+      <section class="timeline-dock" id="timeline-dock">
+        <div class="tl-head">
+          <div class="tl-head-left">
+            <span class="tl-title">Sequence Timeline</span>
+            <button type="button" class="btn primary mini" id="seq-play">Pause</button>
+            <span class="tl-timecode" id="seq-timecode">0.00s / 0.00s</span>
+            <span class="tl-badge-loop" id="seq-loop-badge">0.00s · Seamless Loop</span>
+          </div>
+          <div class="tl-head-right">
+            <label class="toggle-row" style="gap:5px;font-size:10.5px;">
+              <input id="seq-seamless" type="checkbox" checked />
+              <span>Auto Seamless Loop</span>
+            </label>
+            <button type="button" class="btn mini" id="seq-trio-preset" title="Load Mesh2Sprite -> Mesh2Stack -> Mesh2Smash showcase">1-Click Trio</button>
+            <button type="button" class="btn mini emerald" id="seq-add-clip">+ Add Clip</button>
+          </div>
+        </div>
+
+        <div class="tl-track-shell" id="tl-track-shell">
+          <div class="tl-ruler" id="timeline-ruler" title="Click or drag to scrub timeline"></div>
+          <div class="tl-track" id="timeline-track"></div>
+          <div class="tl-playhead" id="timeline-playhead"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Sidebar (280px): Active Clip Inspector -->
+    <aside class="sidebar sidebar-right" id="sidebar-right">
+      <div class="sb-head">
+        <span class="group-title" style="color:var(--ink);font-size:10.5px;">Clip Inspector</span>
+        <span class="val-mono" id="lbl-frame-readout">F 0/7</span>
+      </div>
+
+      <!-- 1. Grid & Mode Inspector -->
+      <section class="group">
+        <div class="group-head">
+          <span class="group-title">Sheet Layout &amp; Mode</span>
+          <button type="button" class="btn mini" id="btn-auto-grid">Auto Grid</button>
+        </div>
+
+        <div class="field">
+          <select id="tool-mode" aria-label="Tool Mode">
+            <option value="mesh2sprite">Mesh2Sprite (Sheets / Directions)</option>
+            <option value="mesh2stack">Mesh2Stack (Layered Voxel Slices)</option>
+            <option value="mesh2smash">Mesh2Smash (Shatter / Rewind)</option>
+          </select>
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label for="input-cols">Cols</label>
+            <input id="input-cols" type="number" min="1" max="256" value="8" />
+          </div>
+          <div class="field">
+            <label for="input-rows">Rows</label>
+            <input id="input-rows" type="number" min="1" max="256" value="4" />
+          </div>
+          <div class="field">
+            <label for="input-fps">FPS</label>
+            <input id="input-fps" type="number" min="1" max="60" value="10" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Lighting & Channels -->
+      <section class="group">
+        <div class="group-head">
+          <span class="group-title">2D Normal Lighting</span>
+          <span class="val-mono" id="lbl-light-pos">(-0.4, 0.6)</span>
+        </div>
+
+        <div class="seg-3">
+          <button type="button" class="btn active" id="chan-lit" data-chan="lit">Lit</button>
+          <button type="button" class="btn" id="chan-albedo" data-chan="albedo">Albedo</button>
+          <button type="button" class="btn" id="chan-normal" data-chan="normal">Normal</button>
+        </div>
+
+        <label class="toggle-row" style="font-size:11px;">
+          <span>Auto Light Sweep</span>
+          <input id="auto-sweep" type="checkbox" checked />
+        </label>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label"><span>Light Z</span><span class="val-mono" id="lbl-lz">0.75</span></div>
+            <input id="range-lz" type="range" min="0.2" max="1.8" step="0.05" value="0.75" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Intensity</span><span class="val-mono" id="lbl-lint">1.15</span></div>
+            <input id="range-lint" type="range" min="0.3" max="2.2" step="0.05" value="1.15" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Motion & Frame Range -->
+      <section class="group" id="motion-group">
+        <div class="group-head">
+          <span class="group-title" id="motion-title">Motion &amp; Range</span>
+        </div>
+
+        <!-- Mesh2Sprite controls -->
+        <div id="ctrl-sprite" class="field" style="gap:5px;">
+          <div class="row">
+            <button type="button" class="btn mini" id="sprite-dir-prev">◀ Dir</button>
+            <select id="sprite-dir-select" style="flex:1;"></select>
+            <button type="button" class="btn mini" id="sprite-dir-next">Dir ▶</button>
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary" id="sprite-play" style="flex:1;">Pause</button>
+            <button type="button" class="btn" id="sprite-step-prev">-1</button>
+            <button type="button" class="btn" id="sprite-step-next">+1</button>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Frame</span><span class="val-mono" id="sprite-frame-lbl">0</span></div>
+            <input id="sprite-frame-range" type="range" min="0" max="7" step="1" value="0" />
+          </div>
+        </div>
+
+        <!-- Mesh2Stack controls -->
+        <div id="ctrl-stack" class="field hidden" style="gap:4px;">
+          <div class="field">
+            <div class="field-label"><span>Explode</span><span class="val-mono" id="stack-explode-lbl">0%</span></div>
+            <input id="stack-explode" type="range" min="0" max="100" step="1" value="0" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Slice Sweep</span><span class="val-mono" id="stack-slice-lbl">24 / 24</span></div>
+            <input id="stack-slice" type="range" min="1" max="24" step="1" value="24" />
+          </div>
+          <div class="grid-2">
+            <label class="toggle-row" style="font-size:10.5px;">
+              <span>Auto Sweep</span>
+              <input id="stack-auto-sweep" type="checkbox" />
+            </label>
+            <label class="toggle-row" style="font-size:10.5px;">
+              <span>Turntable</span>
+              <input id="stack-spin" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Angle</span><span class="val-mono" id="stack-angle-lbl">35°</span></div>
+            <input id="stack-angle" type="range" min="0" max="360" step="1" value="35" />
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary" id="stack-play" style="flex:1;">Pause</button>
+            <button type="button" class="btn" id="stack-step-prev">-1</button>
+            <button type="button" class="btn" id="stack-step-next">+1</button>
+          </div>
+        </div>
+
+        <!-- Mesh2Smash controls -->
+        <div id="ctrl-smash" class="field hidden" style="gap:5px;">
+          <div class="grid-2">
+            <button type="button" class="btn primary" id="smash-trigger">Smash!</button>
+            <button type="button" class="btn emerald" id="smash-rewind">Rewind to Intact</button>
+          </div>
+          <label class="toggle-row" style="font-size:10.5px;">
+            <span>Auto Loop Showcase</span>
+            <input id="smash-auto-loop" type="checkbox" checked />
+          </label>
+          <div class="row">
+            <button type="button" class="btn" id="smash-step-prev" style="flex:1;">Step -1</button>
+            <button type="button" class="btn" id="smash-step-next" style="flex:1;">Step +1</button>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Frame Picker</span><span class="val-mono" id="smash-frame-lbl">0</span></div>
+            <input id="smash-frame-range" type="range" min="0" max="15" step="1" value="0" />
+          </div>
+        </div>
+
+        <!-- Custom Frame Range & Frame Strip Picker -->
+        <div class="frame-range-box" id="frame-range-box">
+          <div class="group-head">
+            <span class="group-title">Clip Range &amp; Strip</span>
+            <div class="row" style="gap:4px;">
+              <button type="button" class="btn mini" id="btn-set-in" title="Set current frame as Start">Set In</button>
+              <button type="button" class="btn mini" id="btn-set-out" title="Set current frame as End">Set Out</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div class="field">
+              <label for="range-start-frame">Start</label>
+              <input id="range-start-frame" type="number" min="0" max="255" value="0" />
+            </div>
+            <div class="field">
+              <label for="range-end-frame">End</label>
+              <input id="range-end-frame" type="number" min="0" max="255" value="7" />
+            </div>
+            <div class="field">
+              <label for="range-hold-end">Hold (s)</label>
+              <input id="range-hold-end" type="number" min="0" max="10" step="0.05" value="0" />
+            </div>
+          </div>
+          <div class="frame-strip" id="frame-strip"></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const ASPECT_PRESETS = {
+        "1:1": { w: 1080, h: 1080, label: "1080×1080" },
+        "9:16": { w: 1080, h: 1920, label: "1080×1920" },
+        "16:9": { w: 1920, h: 1080, label: "1920×1080" },
+      };
+      const GL_SIZE = 512;
+
+      const VERT_SRC = `
+        precision mediump float;
+        attribute vec2 a_pos;
+        uniform vec2 u_scale;
+        uniform float u_rot;
+        uniform vec2 u_offset;
+        varying vec2 v_uv;
+        varying vec2 v_local;
+
+        void main() {
+          float c = cos(u_rot);
+          float s = sin(u_rot);
+          vec2 p = a_pos * u_scale;
+          vec2 rotated = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
+          gl_Position = vec4(rotated + u_offset, 0.0, 1.0);
+          v_uv = vec2(a_pos.x * 0.5 + 0.5, 0.5 - a_pos.y * 0.5);
+          v_local = rotated;
+        }
+      `;
+
+      const FRAG_SRC = `
+        precision mediump float;
+        uniform sampler2D u_albedo;
+        uniform sampler2D u_normal;
+        uniform vec2 u_grid;
+        uniform vec2 u_cell;
+        uniform float u_has_normal;
+        uniform float u_channel;
+        uniform vec3 u_light;
+        uniform float u_light_int;
+        uniform float u_rot;
+        uniform float u_flash;
+        varying vec2 v_uv;
+        varying vec2 v_local;
+
+        void main() {
+          vec2 cellUV = (u_cell + v_uv) / max(u_grid, vec2(1.0));
+          vec4 alb = texture2D(u_albedo, cellUV);
+          if (alb.a < 0.02) discard;
+
+          if (u_channel > 0.5 && u_channel < 1.5) {
+            gl_FragColor = vec4(alb.rgb, alb.a);
+            return;
+          }
+
+          vec3 rawN = (u_has_normal > 0.5)
+            ? texture2D(u_normal, cellUV).rgb
+            : vec3(0.5, 0.5, 1.0);
+
+          if (u_channel >= 1.5) {
+            gl_FragColor = vec4(rawN, alb.a);
+            return;
+          }
+
+          vec3 N = normalize(rawN * 2.0 - 1.0);
+          if (abs(u_rot) > 0.0001) {
+            float c = cos(u_rot);
+            float s = sin(u_rot);
+            N.xy = vec2(N.x * c - N.y * s, N.x * s + N.y * c);
+          }
+
+          vec3 L = normalize(vec3(u_light.xy - v_local * 0.45, max(0.15, u_light.z)));
+          vec3 V = vec3(0.0, 0.0, 1.0);
+          vec3 H = normalize(L + V);
+
+          vec3 lit;
+          if (u_has_normal > 0.5) {
+            float ndotl = max(dot(N, L), 0.0);
+            float fill = max(dot(N, normalize(vec3(-0.35, 0.25, 0.8))), 0.0) * 0.22;
+            float spec = pow(max(dot(N, H), 0.0), 26.0) * 0.28;
+            float rim = pow(1.0 - max(dot(N, V), 0.0), 2.2) * 0.16;
+            float ambient = 0.28;
+            lit = alb.rgb * (ambient + fill + ndotl * 0.85 * u_light_int)
+                + vec3(1.0, 0.96, 0.9) * spec * u_light_int
+                + vec3(0.55, 0.75, 1.0) * rim;
+          } else {
+            // Flat/diffuse shading when Normal Map is absent (zero harsh artifacts)
+            float flatKey = max(L.z, 0.25);
+            float radial = clamp(1.0 - length(u_light.xy - v_local * 0.45) * 0.22, 0.72, 1.15);
+            lit = alb.rgb * (0.34 + 0.66 * flatKey * radial * min(u_light_int, 1.35));
+          }
+
+          if (u_flash > 0.001) {
+            lit += vec3(1.0, 0.86, 0.65) * (u_flash * 0.55);
+          }
+
+          vec3 mapped = lit / (vec3(1.0) + max(lit - vec3(0.75), vec3(0.0)) * 0.65);
+          gl_FragColor = vec4(clamp(mapped, 0.0, 1.0), alb.a);
+        }
+      `;
+
+      const reelCanvas = document.getElementById("reel-canvas");
+      const ctx = reelCanvas.getContext("2d");
+
+      const glCanvas = document.createElement("canvas");
+      glCanvas.width = GL_SIZE;
+      glCanvas.height = GL_SIZE;
+      const gl = glCanvas.getContext("webgl", {
+        alpha: true,
+        antialias: false,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: true,
+      });
+
+      const blendCanvas = document.createElement("canvas");
+      blendCanvas.width = GL_SIZE;
+      blendCanvas.height = GL_SIZE;
+      const blendCtx = blendCanvas.getContext("2d");
+
+      const state = {
+        items: [],
+        activeId: null,
+        aspectRatio: "1:1",
+        stageW: 1080,
+        stageH: 1080,
+        background: "dark-grid",
+        floorShadow: true,
+        cleanRecordMode: false,
+        badgeTitle: "Mesh2 Studio",
+        badgeSub: "gemini.256pages.com",
+        badgeVisible: true,
+        zoom: 1.0,
+        channel: "lit", // lit | albedo | normal
+        autoSweep: true,
+        lightX: -0.42,
+        lightY: 0.62,
+        lightZ: 0.75,
+        lightInt: 1.15,
+        pointerHover: false,
+        playing: true,
+        t: 0,
+        lastNow: performance.now(),
+
+        // Sequence Timeline & Seamless Loop
+        timeline: [],
+        selectedSeqUid: null,
+        seqPlaying: true,
+        seqTime: 0,
+        autoSeamlessLoop: true,
+        lockedFrame: null,
+        lastRenderInfo: {
+          seqUid: null,
+          itemId: null,
+          frame: 0,
+          phase: "segment",
+          closureType: "none",
+        },
+
+        // Sprite state
+        spriteDir: 0,
+        spriteFrame: 0,
+
+        // Stack state
+        stackExplode: 0, // 0..100
+        stackSliceLimit: 24,
+        stackAutoSweep: false,
+        stackSpin: true,
+        stackAngleDeg: 35,
+        stackFrame: 0,
+
+        // Smash state
+        smashFrame: 0,
+        smashMode: "loop", // loop | smashing | rewinding | manual
+        smashOverrideMode: "none", // none | smashing | rewinding
+        smashPhaseT: 0,
+        smashFlash: 0,
+        smashShake: 0,
+        smashAutoLoop: true,
+
+        prog: null,
+        locs: {},
+        flatNormalTex: null,
+        glErrors: [],
+      };
+
+      let seqUidCounter = 1;
+      function nextSeqUid() {
+        return `seq-${seqUidCounter++}`;
+      }
+
+      function compileShader(type, src) {
+        const sh = gl.createShader(type);
+        gl.shaderSource(sh, src);
+        gl.compileShader(sh);
+        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+          throw new Error(gl.getShaderInfoLog(sh) || "Shader compile error");
+        }
+        return sh;
+      }
+
+      function initGL() {
+        if (!gl) throw new Error("WebGL context unavailable");
+        const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+        const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+        const prog = gl.createProgram();
+        gl.attachShader(prog, vs);
+        gl.attachShader(prog, fs);
+        gl.linkProgram(prog);
+        if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+          throw new Error(gl.getProgramInfoLog(prog) || "Program link error");
+        }
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, "a_pos");
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        state.prog = prog;
+        state.locs = {
+          albedo: gl.getUniformLocation(prog, "u_albedo"),
+          normal: gl.getUniformLocation(prog, "u_normal"),
+          grid: gl.getUniformLocation(prog, "u_grid"),
+          cell: gl.getUniformLocation(prog, "u_cell"),
+          hasNormal: gl.getUniformLocation(prog, "u_has_normal"),
+          channel: gl.getUniformLocation(prog, "u_channel"),
+          light: gl.getUniformLocation(prog, "u_light"),
+          lightInt: gl.getUniformLocation(prog, "u_light_int"),
+          scale: gl.getUniformLocation(prog, "u_scale"),
+          rot: gl.getUniformLocation(prog, "u_rot"),
+          offset: gl.getUniformLocation(prog, "u_offset"),
+          flash: gl.getUniformLocation(prog, "u_flash"),
+        };
+
+        // 1x1 neutral normal fallback texture [128, 128, 255, 255]
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(
+          gl.TEXTURE_2D,
+          0,
+          gl.RGBA,
+          1,
+          1,
+          0,
+          gl.RGBA,
+          gl.UNSIGNED_BYTE,
+          new Uint8Array([128, 128, 255, 255])
+        );
+        state.flatNormalTex = tex;
+      }
+
+      function uploadTexture(source) {
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
+        return tex;
+      }
+
+      function checkGLError() {
+        if (!gl) return 0;
+        const err = gl.getError();
+        if (err !== gl.NO_ERROR) {
+          state.glErrors.push(err);
+        }
+        return err;
+      }
+
+      /* ---------------------------------------------------------------
+         Procedural Demo Generators (Albedo + Normal Canvas Sheets)
+      --------------------------------------------------------------- */
+      function setPixelAndNormal(aCtx, nCtx, x, y, color, nx, ny, nz) {
+        aCtx.fillStyle = color;
+        aCtx.fillRect(x, y, 1, 1);
+        const r = Math.round(Math.max(0, Math.min(255, (nx * 0.5 + 0.5) * 255)));
+        const g = Math.round(Math.max(0, Math.min(255, (ny * 0.5 + 0.5) * 255)));
+        const b = Math.round(Math.max(0, Math.min(255, (nz * 0.5 + 0.5) * 255)));
+        nCtx.fillStyle = `rgb(${r},${g},${b})`;
+        nCtx.fillRect(x, y, 1, 1);
+      }
+
+      function drawBevelRect(aCtx, nCtx, ox, oy, x0, y0, w, h, fill, hi, shade) {
+        for (let py = 0; py < h; py++) {
+          for (let px = 0; px < w; px++) {
+            const u = w > 1 ? (px / (w - 1)) * 2 - 1 : 0;
+            const v = h > 1 ? (py / (h - 1)) * 2 - 1 : 0;
+            const nx = u * 0.72;
+            const ny = -v * 0.72;
+            const nz = Math.sqrt(Math.max(0.15, 1 - nx * nx - ny * ny));
+            let col = fill;
+            if (py === 0 || px === 0) col = hi;
+            else if (py === h - 1 || px === w - 1) col = shade;
+            setPixelAndNormal(aCtx, nCtx, ox + x0 + px, oy + y0 + py, col, nx, ny, nz);
+          }
+        }
+      }
+
+      function drawBevelDisk(aCtx, nCtx, cx, cy, r, fill, edgeCol) {
+        const r2 = r * r;
+        for (let dy = -r; dy <= r; dy++) {
+          for (let dx = -r; dx <= r; dx++) {
+            const d2 = dx * dx + dy * dy;
+            if (d2 > r2) continue;
+            const nx = dx / Math.max(1, r);
+            const ny = -dy / Math.max(1, r);
+            const nz = Math.sqrt(Math.max(0.08, 1 - nx * nx - ny * ny));
+            const col = d2 > (r - 1.2) * (r - 1.2) ? edgeCol : fill;
+            setPixelAndNormal(aCtx, nCtx, Math.round(cx + dx), Math.round(cy + dy), col, nx * 0.85, ny * 0.85, nz);
+          }
+        }
+      }
+
+      function buildDemoSpriteKnight() {
+        const cols = 8, rows = 4, cell = 64;
+        const aC = document.createElement("canvas");
+        const nC = document.createElement("canvas");
+        aC.width = nC.width = cols * cell;
+        aC.height = nC.height = rows * cell;
+        const aCtx = aC.getContext("2d");
+        const nCtx = nC.getContext("2d");
+
+        for (let row = 0; row < rows; row++) {
+          for (let col = 0; col < cols; col++) {
+            const ox = col * cell;
+            const oy = row * cell;
+            const phase = (col / cols) * Math.PI * 2;
+            const bob = Math.round(Math.sin(phase * 2) * 2);
+            const stride = Math.round(Math.sin(phase) * 4);
+
+            // Ground shadow
+            for (let dx = -12; dx <= 12; dx++) {
+              for (let dy = -3; dy <= 3; dy++) {
+                if ((dx * dx) / 144 + (dy * dy) / 9 <= 1) {
+                  setPixelAndNormal(aCtx, nCtx, ox + 32 + dx, oy + 55 + dy, "rgba(8,10,16,0.45)", 0, 0, 1);
+                }
+              }
+            }
+
+            // Plume
+            const plumeX = row === 1 ? 25 : row === 3 ? 35 : 29;
+            drawBevelRect(aCtx, nCtx, ox, oy, plumeX, 11 + bob, 6, 7, "#ef4444", "#fca5a5", "#991b1b");
+
+            // Legs
+            drawBevelRect(aCtx, nCtx, ox, oy, 24, 42 + Math.max(0, stride), 6, 12, "#475569", "#94a3b8", "#1e293b");
+            drawBevelRect(aCtx, nCtx, ox, oy, 34, 42 + Math.max(0, -stride), 6, 12, "#475569", "#94a3b8", "#1e293b");
+
+            // Cape (behind on front/side)
+            if (row !== 2) {
+              drawBevelRect(aCtx, nCtx, ox, oy, 20, 29 + bob, 24, 15, "#b91c1c", "#ef4444", "#7f1d1d");
+            }
+
+            // Torso armor
+            drawBevelRect(aCtx, nCtx, ox, oy, 21, 26 + bob, 22, 18, "#cbd5e1", "#f8fafc", "#475569");
+            drawBevelRect(aCtx, nCtx, ox, oy, 26, 31 + bob, 12, 8, "#38bdf8", "#bae6fd", "#0369a1");
+
+            // Helmet
+            drawBevelRect(aCtx, nCtx, ox, oy, 22, 16 + bob, 20, 14, "#e2e8f0", "#ffffff", "#64748b");
+            if (row !== 2) {
+              const vx = row === 1 ? 30 : row === 3 ? 23 : 25;
+              const vw = row === 0 ? 14 : 9;
+              drawBevelRect(aCtx, nCtx, ox, oy, vx, 22 + bob, vw, 4, "#0f172a", "#334155", "#020617");
+            } else {
+              drawBevelRect(aCtx, nCtx, ox, oy, 21, 27 + bob, 22, 17, "#991b1b", "#ef4444", "#450a0a");
+            }
+
+            // Sword & Shield
+            const armShift = Math.round(Math.cos(phase) * 3);
+            if (row !== 3) {
+              drawBevelRect(aCtx, nCtx, ox, oy, 43, 22 + bob + armShift, 4, 16, "#f8fafc", "#ffffff", "#64748b");
+              drawBevelRect(aCtx, nCtx, ox, oy, 41, 36 + bob + armShift, 8, 3, "#f59e0b", "#fde68a", "#92400e");
+            }
+            if (row !== 1) {
+              drawBevelRect(aCtx, nCtx, ox, oy, 14, 28 + bob - armShift, 8, 12, "#f59e0b", "#fef08a", "#9a3412");
+            }
+          }
+        }
+
+        return {
+          id: "demo-sprite",
+          name: "Knight Walk (Demo)",
+          toolMode: "mesh2sprite",
+          isDemo: true,
+          cols,
+          rows,
+          fps: 10,
+          sliceCount: 1,
+          frameCount: cols,
+          directionLabels: ["Front (0°)", "Right (90°)", "Back (180°)", "Left (270°)"],
+          albedoCanvas: aC,
+          normalCanvas: nC,
+          texA: uploadTexture(aC),
+          texN: uploadTexture(nC),
+          hasNormal: true,
+          hasMeta: true,
+          albedoSource: aC,
+          width: aC.width,
+          height: aC.height,
+        };
+      }
+
+      function buildDemoStackRacer() {
+        const slices = 24, frames = 6, cell = 48;
+        const aC = document.createElement("canvas");
+        const nC = document.createElement("canvas");
+        aC.width = nC.width = slices * cell;
+        aC.height = nC.height = frames * cell;
+        const aCtx = aC.getContext("2d");
+        const nCtx = nC.getContext("2d");
+
+        for (let f = 0; f < frames; f++) {
+          const vibe = (f % 2 === 0) ? 0 : 1;
+          for (let s = 0; s < slices; s++) {
+            const ox = s * cell;
+            const oy = f * cell;
+            const z = s / (slices - 1);
+
+            // Tires on lower slices
+            if (s >= 1 && s <= 8) {
+              const tCol = (f + s) % 3 === 0 ? "#334155" : "#0f172a";
+              drawBevelRect(aCtx, nCtx, ox, oy, 11, 9, 8, 8, tCol, "#475569", "#020617");
+              drawBevelRect(aCtx, nCtx, ox, oy, 29, 9, 8, 8, tCol, "#475569", "#020617");
+              drawBevelRect(aCtx, nCtx, ox, oy, 11, 31, 8, 8, tCol, "#475569", "#020617");
+              drawBevelRect(aCtx, nCtx, ox, oy, 29, 31, 8, 8, tCol, "#475569", "#020617");
+            }
+
+            // Underbody + Chassis
+            if (s >= 3 && s <= 13) {
+              const bodyY = 7 + vibe;
+              drawBevelRect(aCtx, nCtx, ox, oy, 13, bodyY, 22, 34, "#dc2626", "#f87171", "#7f1d1d");
+              // Racing stripe
+              drawBevelRect(aCtx, nCtx, ox, oy, 21, bodyY + 1, 6, 32, "#f8fafc", "#ffffff", "#cbd5e1");
+            }
+
+            // Headlights / Taillights
+            if (s >= 5 && s <= 9) {
+              drawBevelRect(aCtx, nCtx, ox, oy, 14, 7, 4, 2, "#fef08a", "#ffffff", "#f59e0b");
+              drawBevelRect(aCtx, nCtx, ox, oy, 30, 7, 4, 2, "#fef08a", "#ffffff", "#f59e0b");
+              drawBevelRect(aCtx, nCtx, ox, oy, 14, 39, 5, 2, "#fb7185", "#fecdd3", "#9f1239");
+              drawBevelRect(aCtx, nCtx, ox, oy, 29, 39, 5, 2, "#fb7185", "#fecdd3", "#9f1239");
+            }
+
+            // Cabin & Windshield
+            if (s >= 13 && s <= 20) {
+              const inset = Math.round((s - 13) * 0.45);
+              drawBevelRect(aCtx, nCtx, ox, oy, 15 + inset, 15, 18 - inset * 2, 18, "#38bdf8", "#bae6fd", "#0c4a6e");
+              if (s >= 17) {
+                drawBevelRect(aCtx, nCtx, ox, oy, 16 + inset, 19, 16 - inset * 2, 10, "#ef4444", "#fca5a5", "#991b1b");
+              }
+            }
+
+            // Rear Spoiler
+            if (s >= 17 && s <= 23) {
+              if (s <= 20) {
+                drawBevelRect(aCtx, nCtx, ox, oy, 16, 36, 2, 3, "#1e293b", "#64748b", "#0f172a");
+                drawBevelRect(aCtx, nCtx, ox, oy, 30, 36, 2, 3, "#1e293b", "#64748b", "#0f172a");
+              } else {
+                drawBevelRect(aCtx, nCtx, ox, oy, 12, 35, 24, 5, "#0f172a", "#475569", "#020617");
+              }
+            }
+            void z;
+          }
+        }
+
+        return {
+          id: "demo-stack",
+          name: "Voxel Racer (Demo)",
+          toolMode: "mesh2stack",
+          isDemo: true,
+          cols: slices,
+          rows: frames,
+          fps: 10,
+          sliceCount: slices,
+          frameCount: frames,
+          directionLabels: ["Stack Walk"],
+          albedoCanvas: aC,
+          normalCanvas: nC,
+          texA: uploadTexture(aC),
+          texN: uploadTexture(nC),
+          hasNormal: true,
+          hasMeta: true,
+          albedoSource: aC,
+          width: aC.width,
+          height: aC.height,
+        };
+      }
+
+      function buildDemoSmashCrate() {
+        const cols = 4, rows = 4, cell = 64;
+        const aC = document.createElement("canvas");
+        const nC = document.createElement("canvas");
+        aC.width = nC.width = cols * cell;
+        aC.height = nC.height = rows * cell;
+        const aCtx = aC.getContext("2d");
+        const nCtx = nC.getContext("2d");
+
+        const shards = [
+          { x: 20, y: 20, w: 12, h: 12, vx: -18, vy: -22, vr: -2.2, c: "#b45309", hi: "#fbbf24", sh: "#78350f" },
+          { x: 32, y: 20, w: 12, h: 12, vx: 19, vy: -24, vr: 2.5, c: "#b45309", hi: "#fbbf24", sh: "#78350f" },
+          { x: 20, y: 32, w: 12, h: 12, vx: -16, vy: -8, vr: -1.6, c: "#92400e", hi: "#f59e0b", sh: "#451a03" },
+          { x: 32, y: 32, w: 12, h: 12, vx: 17, vy: -10, vr: 1.8, c: "#92400e", hi: "#f59e0b", sh: "#451a03" },
+          { x: 26, y: 26, w: 12, h: 6, vx: 2, vy: -28, vr: 3.1, c: "#d97706", hi: "#fde68a", sh: "#78350f" },
+          { x: 18, y: 18, w: 6, h: 6, vx: -24, vy: -14, vr: -3.0, c: "#475569", hi: "#94a3b8", sh: "#1e293b" },
+          { x: 40, y: 18, w: 6, h: 6, vx: 25, vy: -16, vr: 2.9, c: "#475569", hi: "#94a3b8", sh: "#1e293b" },
+          { x: 18, y: 40, w: 6, h: 6, vx: -21, vy: -5, vr: -2.1, c: "#475569", hi: "#94a3b8", sh: "#1e293b" },
+          { x: 40, y: 40, w: 6, h: 6, vx: 22, vy: -6, vr: 2.0, c: "#475569", hi: "#94a3b8", sh: "#1e293b" },
+        ];
+
+        for (let f = 0; f < 16; f++) {
+          const col = f % cols;
+          const row = Math.floor(f / cols);
+          const ox = col * cell;
+          const oy = row * cell;
+
+          if (f === 0 || f === 1) {
+            const sq = f === 1 ? 2 : 0;
+            drawBevelRect(aCtx, nCtx, ox, oy, 16 - sq, 16 + sq, 32 + sq * 2, 32 - sq, "#b45309", "#fbbf24", "#78350f");
+            drawBevelRect(aCtx, nCtx, ox, oy, 20 - sq, 20 + sq, 24 + sq * 2, 24 - sq, "#92400e", "#d97706", "#451a03");
+            // Diagonal cross brace + steel corners
+            for (let k = 0; k < 20; k++) {
+              setPixelAndNormal(aCtx, nCtx, ox + 22 + k, oy + 22 + k, "#d97706", 0.3, -0.3, 0.9);
+              setPixelAndNormal(aCtx, nCtx, ox + 41 - k, oy + 22 + k, "#d97706", -0.3, -0.3, 0.9);
+            }
+            drawBevelRect(aCtx, nCtx, ox, oy, 16 - sq, 16 + sq, 6, 6, "#64748b", "#cbd5e1", "#1e293b");
+            drawBevelRect(aCtx, nCtx, ox, oy, 42 + sq, 16 + sq, 6, 6, "#64748b", "#cbd5e1", "#1e293b");
+            drawBevelRect(aCtx, nCtx, ox, oy, 16 - sq, 42, 6, 6, "#64748b", "#cbd5e1", "#1e293b");
+            drawBevelRect(aCtx, nCtx, ox, oy, 42 + sq, 42, 6, 6, "#64748b", "#cbd5e1", "#1e293b");
+          } else {
+            const t = (f - 1) / 14;
+            const g = 34;
+            for (const sh of shards) {
+              const px = Math.round(sh.x + sh.vx * t);
+              const py = Math.min(52 - sh.h, Math.round(sh.y + sh.vy * t + 0.5 * g * t * t));
+              const clampedX = Math.max(2, Math.min(cell - sh.w - 2, px));
+              const clampedY = Math.max(2, Math.min(cell - sh.h - 2, py));
+              drawBevelRect(aCtx, nCtx, ox, oy, clampedX, clampedY, sh.w, sh.h, sh.c, sh.hi, sh.sh);
+            }
+            if (f <= 5) {
+              drawBevelDisk(aCtx, nCtx, ox + 32, oy + 32, 6 - f, "rgba(253, 224, 71, 0.85)", "rgba(249, 115, 22, 0.7)");
+            }
+          }
+        }
+
+        return {
+          id: "demo-smash",
+          name: "Crate Shatter (Demo)",
+          toolMode: "mesh2smash",
+          isDemo: true,
+          cols,
+          rows,
+          fps: 16,
+          sliceCount: 1,
+          frameCount: 16,
+          directionLabels: ["0°"],
+          albedoCanvas: aC,
+          normalCanvas: nC,
+          texA: uploadTexture(aC),
+          texN: uploadTexture(nC),
+          hasNormal: true,
+          hasMeta: true,
+          albedoSource: aC,
+          width: aC.width,
+          height: aC.height,
+        };
+      }
+
+      /* ---------------------------------------------------------------
+         Grid Auto-Inference & Metadata Parser
+      --------------------------------------------------------------- */
+      function inferGridFromImage(w, h) {
+        if (!w || !h) return { cols: 1, rows: 1 };
+        if (w > h && w % h === 0) {
+          const cols = Math.min(256, Math.max(1, w / h));
+          return { cols, rows: 1 };
+        }
+        if (h > w && h % w === 0) {
+          const rows = Math.min(256, Math.max(1, h / w));
+          return { cols: 1, rows };
+        }
+        const candidates = [96, 64, 128, 48, 32, 80, 24, 16, 192, 256];
+        for (const s of candidates) {
+          if (w % s === 0 && h % s === 0) {
+            const c = w / s;
+            const r = h / s;
+            if (c >= 1 && r >= 1 && c <= 256 && r <= 256 && !(c === 1 && r === 1 && w > 256)) {
+              return { cols: c, rows: r };
+            }
+          }
+        }
+        // Fallback square-ish heuristic if power of two
+        if (w === h && w >= 256 && w % 64 === 0) {
+          return { cols: w / 64, rows: h / 64 };
+        }
+        return { cols: 1, rows: 1 };
+      }
+
+      function parseMetaIntoConfig(meta, imgW, imgH) {
+        const fw = Number(meta.frame_width || meta.slice_width || meta.cell_size || 0);
+        const fh = Number(meta.frame_height || meta.slice_height || meta.cell_size || 0);
+
+        let cols = Number(meta.columns || 0);
+        let rows = Number(meta.rows || 0);
+
+        if (!cols && fw > 0 && imgW) cols = Math.max(1, Math.round(imgW / fw));
+        if (!rows && fh > 0 && imgH) rows = Math.max(1, Math.round(imgH / fh));
+
+        if (!cols && Number(meta.slice_count) > 0) cols = Number(meta.slice_count);
+        if (!cols && Number(meta.frames_per_direction) > 0) cols = Number(meta.frames_per_direction);
+        if (!rows && Number(meta.direction_count) > 0) rows = Number(meta.direction_count);
+        if (!rows && typeof meta.directions === "number" && meta.directions > 0) rows = meta.directions;
+        if (!rows && Array.isArray(meta.directions) && meta.directions.length > 0) rows = meta.directions.length;
+
+        if (!cols || !rows) {
+          const inferred = inferGridFromImage(imgW, imgH);
+          if (!cols) cols = inferred.cols;
+          if (!rows) rows = inferred.rows;
+        }
+
+        let toolMode = "mesh2sprite";
+        if (meta.slice_count || meta.slice_width || meta.z_height_ratio) {
+          toolMode = "mesh2stack";
+        } else if (meta.fracture_style || meta.shatter_start_frame !== undefined || meta.preset) {
+          toolMode = "mesh2smash";
+        } else if (String(meta.generator || "").toLowerCase().includes("smash")) {
+          toolMode = "mesh2smash";
+        } else if (String(meta.generator || "").toLowerCase().includes("stack")) {
+          toolMode = "mesh2stack";
+        }
+
+        let directionLabels = [];
+        if (Array.isArray(meta.directions) && meta.directions.length > 0) {
+          directionLabels = meta.directions.map((d, idx) =>
+            typeof d === "object" && d !== null ? String(d.label || `Dir ${idx}`) : String(d)
+          );
+        } else {
+          for (let r = 0; r < rows; r++) directionLabels.push(`Row ${r}`);
+        }
+
+        const fps = Number(meta.fps || (toolMode === "mesh2smash" ? 16 : 10));
+        const sliceCount = Number(meta.slice_count || (toolMode === "mesh2stack" ? cols : 1));
+        const frameCount = Number(
+          toolMode === "mesh2stack"
+            ? (meta.frame_count || rows)
+            : (meta.frame_count || meta.frames_per_direction || (toolMode === "mesh2smash" ? cols * rows : cols))
+        );
+
+        return {
+          name: meta.name || meta.action || meta.preset || null,
+          toolMode,
+          cols: Math.max(1, cols),
+          rows: Math.max(1, rows),
+          fps: Math.max(1, Math.min(60, fps)),
+          sliceCount: Math.max(1, sliceCount),
+          frameCount: Math.max(1, frameCount),
+          directionLabels,
+          pivotPx: Array.isArray(meta.pivot_px) ? meta.pivot_px : null,
+        };
+      }
+
+      /* ---------------------------------------------------------------
+         Resilient Asset Loader (Albedo Required, Normal & JSON Optional)
+      --------------------------------------------------------------- */
+      function setNotice(msg, isError = false) {
+        const el = document.getElementById("loader-notice");
+        if (!msg) {
+          el.classList.add("hidden");
+          el.textContent = "";
+          return;
+        }
+        el.textContent = msg;
+        el.classList.remove("hidden");
+        el.classList.toggle("error", isError);
+      }
+
+      function loadImageFromFile(file) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(file);
+          const img = new Image();
+          img.onload = () => {
+            URL.revokeObjectURL(url);
+            resolve(img);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error(`Failed to decode image: ${file.name}`));
+          };
+          img.src = url;
+        });
+      }
+
+      function isNormalFileName(name) {
+        return /(^|[_\-\s])(normal|norm|nrm|n)(?=\.[a-z0-9]+$)/i.test(name);
+      }
+
+      function stripAssetSuffix(name) {
+        return name
+          .replace(/\.[a-z0-9]+$/i, "")
+          .replace(/[_\-\s]*(albedo|diffuse|color|normal|norm|nrm|meta)$/i, "");
+      }
+
+      async function handleDroppedOrSelectedFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (!files.length) return;
+        setNotice("");
+
+        const jsonFiles = files.filter((f) => /\.json$/i.test(f.name));
+        const imgFiles = files.filter((f) => /\.(png|webp|jpe?g)$/i.test(f.name) || f.type.startsWith("image/"));
+
+        let parsedMeta = null;
+        if (jsonFiles.length > 0) {
+          try {
+            const text = await jsonFiles[0].text();
+            parsedMeta = JSON.parse(text);
+          } catch (err) {
+            setNotice(`JSON skipped (${jsonFiles[0].name}): invalid JSON syntax.`, true);
+          }
+        }
+
+        if (imgFiles.length === 0) {
+          if (parsedMeta) {
+            applyMetaToActiveItem(parsedMeta);
+          } else {
+            setNotice("Please provide an Albedo PNG image (Normal & JSON are optional).", true);
+          }
+          return;
+        }
+
+        // Classify images: Albedo required; Normal optional
+        let albedoFile = null;
+        let normalFile = null;
+
+        if (imgFiles.length === 1) {
+          albedoFile = imgFiles[0];
+        } else {
+          for (const f of imgFiles) {
+            if (!normalFile && isNormalFileName(f.name)) {
+              normalFile = f;
+            } else if (!albedoFile) {
+              albedoFile = f;
+            }
+          }
+          if (!albedoFile && normalFile) {
+            albedoFile = normalFile;
+            normalFile = null;
+          }
+        }
+
+        try {
+          const albedoImg = await loadImageFromFile(albedoFile);
+          const normalImg = normalFile ? await loadImageFromFile(normalFile) : null;
+
+          const baseName = stripAssetSuffix(albedoFile.name) || "Custom Sheet";
+          const inferred = inferGridFromImage(albedoImg.width, albedoImg.height);
+          let cfg = {
+            name: baseName,
+            toolMode: "mesh2sprite",
+            cols: inferred.cols,
+            rows: inferred.rows,
+            fps: 10,
+            sliceCount: 1,
+            frameCount: inferred.cols,
+            directionLabels: Array.from({ length: inferred.rows }, (_, i) => `Row ${i}`),
+            pivotPx: null,
+          };
+
+          if (parsedMeta) {
+            const metaCfg = parseMetaIntoConfig(parsedMeta, albedoImg.width, albedoImg.height);
+            cfg = {
+              ...cfg,
+              ...metaCfg,
+              name: metaCfg.name ? `${metaCfg.name}` : baseName,
+            };
+          }
+
+          const item = {
+            id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name: cfg.name,
+            toolMode: cfg.toolMode,
+            isDemo: false,
+            cols: cfg.cols,
+            rows: cfg.rows,
+            fps: cfg.fps,
+            sliceCount: cfg.sliceCount,
+            frameCount: cfg.frameCount,
+            directionLabels: cfg.directionLabels,
+            pivotPx: cfg.pivotPx,
+            texA: uploadTexture(albedoImg),
+            texN: normalImg ? uploadTexture(normalImg) : null,
+            hasNormal: Boolean(normalImg),
+            hasMeta: Boolean(parsedMeta),
+            albedoSource: albedoImg,
+            width: albedoImg.width,
+            height: albedoImg.height,
+          };
+
+          state.items.push(item);
+          const entry = addItemToTimeline(item);
+          selectTimelineEntry(entry.uid, true);
+          setNotice(
+            `Loaded "${item.name}" (${item.width}×${item.height}, ${item.cols}×${item.rows})` +
+              (item.hasNormal ? " + Normal" : " · Flat shading (no Normal)") +
+              (item.hasMeta ? " + JSON" : " · Auto-grid")
+          );
+        } catch (err) {
+          setNotice(err.message || "Could not load selected asset.", true);
+        }
+      }
+
+      async function attachNormalToActive(file) {
+        const item = getActiveItem();
+        if (!item || !file) return;
+        try {
+          const img = await loadImageFromFile(file);
+          if (item.texN) gl.deleteTexture(item.texN);
+          item.texN = uploadTexture(img);
+          item.hasNormal = true;
+          syncUI();
+          setNotice(`Attached normal map "${file.name}" to ${item.name}.`);
+        } catch (err) {
+          setNotice(err.message || "Failed to load normal map.", true);
+        }
+      }
+
+      function clearNormalFromActive() {
+        const item = getActiveItem();
+        if (!item) return;
+        if (item.texN) {
+          gl.deleteTexture(item.texN);
+          item.texN = null;
+        }
+        item.hasNormal = false;
+        syncUI();
+        setNotice(`Cleared normal map on "${item.name}" — rendering with flat/diffuse shading.`);
+      }
+
+      function applyMetaToActiveItem(meta) {
+        const item = getActiveItem();
+        if (!item || !meta) return;
+        const cfg = parseMetaIntoConfig(meta, item.width, item.height);
+        item.toolMode = cfg.toolMode;
+        item.cols = cfg.cols;
+        item.rows = cfg.rows;
+        item.fps = cfg.fps;
+        item.sliceCount = cfg.sliceCount;
+        item.frameCount = cfg.frameCount;
+        item.directionLabels = cfg.directionLabels;
+        item.pivotPx = cfg.pivotPx;
+        item.hasMeta = true;
+        if (cfg.name) item.name = cfg.name;
+        resetMotionForItem(item);
+        syncUI();
+        setNotice(`Applied metadata JSON to "${item.name}".`);
+      }
+
+      /* ---------------------------------------------------------------
+         Item & Motion Helpers
+      --------------------------------------------------------------- */
+      function getActiveItem() {
+        const entry = getSelectedTimelineEntry();
+        if (entry) {
+          const entryItem = state.items.find((x) => x.id === entry.itemId);
+          if (entryItem) return entryItem;
+        }
+        return state.items.find((x) => x.id === state.activeId) || state.items[0] || null;
+      }
+
+      function getMaxFrameIndex(item) {
+        if (!item) return 0;
+        if (item.toolMode === "mesh2sprite") return Math.max(0, item.cols - 1);
+        if (item.toolMode === "mesh2stack") return Math.max(0, item.rows - 1);
+        return Math.max(0, item.cols * item.rows - 1);
+      }
+
+      function getSelectedTimelineEntry() {
+        return state.timeline.find((e) => e.uid === state.selectedSeqUid) || state.timeline[0] || null;
+      }
+
+      function addItemToTimeline(item, holdEndSec = 0) {
+        const maxIdx = getMaxFrameIndex(item);
+        const entry = {
+          uid: nextSeqUid(),
+          itemId: item.id,
+          startFrame: 0,
+          endFrame: maxIdx,
+          holdEndSec: holdEndSec,
+        };
+        state.timeline.push(entry);
+        return entry;
+      }
+
+      function computeTimelineLayout() {
+        const segments = [];
+        let cursor = 0;
+        for (const entry of state.timeline) {
+          const item = state.items.find((x) => x.id === entry.itemId);
+          if (!item) continue;
+          const maxIdx = getMaxFrameIndex(item);
+          const startFrame = Math.max(0, Math.min(maxIdx, Number(entry.startFrame) || 0));
+          const endFrame = Math.max(startFrame, Math.min(maxIdx, Number(entry.endFrame) ?? maxIdx));
+          entry.startFrame = startFrame;
+          entry.endFrame = endFrame;
+          const frameCount = endFrame - startFrame + 1;
+          const fps = Math.max(1, Number(item.fps) || 10);
+          const playDur = item.toolMode === "mesh2stack"
+            ? Math.max(1.5, frameCount / fps)
+            : Math.max(0.25, frameCount / fps);
+          const holdEndSec = Math.max(0, Number(entry.holdEndSec) || 0);
+          const entryDur = playDur + holdEndSec;
+          segments.push({
+            uid: entry.uid,
+            entry,
+            item,
+            startFrame,
+            endFrame,
+            frameCount,
+            fps,
+            playDur,
+            holdEndSec,
+            entryDur,
+            startT: cursor,
+            endT: cursor + entryDur,
+          });
+          cursor += entryDur;
+        }
+
+        const contentDuration = cursor;
+        let closureType = "none";
+        let closureDur = 0;
+        let closureLabel = "";
+        if (state.autoSeamlessLoop && segments.length > 0) {
+          const lastSeg = segments[segments.length - 1];
+          if (lastSeg.item.toolMode === "mesh2smash") {
+            closureType = "smash-rewind";
+            closureDur = 0.90;
+            closureLabel = "Auto Rewind";
+          } else if (lastSeg.item.toolMode === "mesh2stack") {
+            closureType = "stack-collapse";
+            closureDur = 0.80;
+            closureLabel = "Auto Collapse";
+          } else {
+            closureType = "cross-blend";
+            closureDur = 0.45;
+            closureLabel = "Auto Blend";
+          }
+        }
+
+        const totalDuration = contentDuration + closureDur;
+        return { segments, contentDuration, closureType, closureDur, closureLabel, totalDuration };
+      }
+
+      function selectTimelineEntry(uid, seekToStart = false) {
+        const layout = computeTimelineLayout();
+        const seg = layout.segments.find((s) => s.uid === uid) || layout.segments[0];
+        if (!seg) return;
+        state.selectedSeqUid = seg.uid;
+        state.activeId = seg.item.id;
+        state.lockedFrame = null;
+        state.smashOverrideMode = "none";
+        state.stackSliceLimit = seg.item.sliceCount || seg.item.cols || 1;
+        if (seekToStart) {
+          state.seqTime = seg.startT;
+        }
+        syncUI();
+      }
+
+      function resetMotionForItem(item) {
+        if (!item) return;
+        state.playing = true;
+        state.t = 0;
+        state.lockedFrame = null;
+        state.smashOverrideMode = "none";
+        state.spriteDir = 0;
+        state.spriteFrame = 0;
+        state.stackFrame = 0;
+        state.stackSliceLimit = item.sliceCount || item.cols || 1;
+        state.smashFrame = 0;
+        state.smashPhaseT = 0;
+        state.smashFlash = 0;
+        state.smashShake = 0;
+        state.smashMode = state.smashAutoLoop ? "loop" : "manual";
+      }
+
+      function selectItem(id) {
+        state.activeId = id;
+        const item = state.items.find((x) => x.id === id);
+        resetMotionForItem(item);
+        const layout = computeTimelineLayout();
+        const seg = layout.segments.find((s) => s.item.id === id);
+        if (seg) {
+          state.selectedSeqUid = seg.uid;
+          state.seqTime = seg.startT;
+        }
+        syncUI();
+      }
+
+      function triggerSmash() {
+        const item = getActiveItem();
+        if (!item) return;
+        state.lockedFrame = null;
+        state.smashOverrideMode = "smashing";
+        state.smashMode = "smashing";
+        state.smashPhaseT = 0;
+        state.smashFrame = 0;
+        state.smashFlash = 1.0;
+        state.smashShake = 1.0;
+      }
+
+      function triggerRewind() {
+        const item = getActiveItem();
+        if (!item) return;
+        const last = Math.max(0, item.cols * item.rows - 1);
+        state.lockedFrame = null;
+        state.smashOverrideMode = "rewinding";
+        state.smashRewindFrom = state.smashFrame > 0 ? state.smashFrame : last;
+        state.smashAutoLoop = false;
+        document.getElementById("smash-auto-loop").checked = false;
+        state.smashMode = "rewinding";
+        state.smashPhaseT = 0;
+        state.smashFlash = 0;
+        state.smashShake = 0;
+      }
+
+      /* ---------------------------------------------------------------
+         WebGL Render Passes
+      --------------------------------------------------------------- */
+      function channelIndex() {
+        if (state.channel === "albedo") return 1.0;
+        if (state.channel === "normal") return 2.0;
+        return 0.0;
+      }
+
+      function renderSpriteGL(item, col, row, flash) {
+        gl.viewport(0, 0, GL_SIZE, GL_SIZE);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(state.prog);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, item.texA);
+        gl.uniform1i(state.locs.albedo, 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, item.hasNormal && item.texN ? item.texN : state.flatNormalTex);
+        gl.uniform1i(state.locs.normal, 1);
+
+        gl.uniform2f(state.locs.grid, item.cols, item.rows);
+        gl.uniform2f(state.locs.cell, col, row);
+        gl.uniform1f(state.locs.hasNormal, item.hasNormal ? 1.0 : 0.0);
+        gl.uniform1f(state.locs.channel, channelIndex());
+        gl.uniform3f(state.locs.light, state.lightX, state.lightY, state.lightZ);
+        gl.uniform1f(state.locs.lightInt, state.lightInt);
+        gl.uniform2f(state.locs.scale, 0.86, 0.86);
+        gl.uniform1f(state.locs.rot, 0.0);
+        gl.uniform2f(state.locs.offset, 0.0, 0.0);
+        gl.uniform1f(state.locs.flash, flash);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+
+      function renderStackGL(item, frameRow, sliceLimit, explodePct, angleDeg) {
+        gl.viewport(0, 0, GL_SIZE, GL_SIZE);
+        gl.enable(gl.BLEND);
+        gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.useProgram(state.prog);
+
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, item.texA);
+        gl.uniform1i(state.locs.albedo, 0);
+
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(gl.TEXTURE_2D, item.hasNormal && item.texN ? item.texN : state.flatNormalTex);
+        gl.uniform1i(state.locs.normal, 1);
+
+        const totalSlices = Math.max(1, item.cols);
+        const visibleCount = Math.max(1, Math.min(totalSlices, sliceLimit));
+        const rotRad = (angleDeg * Math.PI) / 180;
+        const basePitch = 0.018;
+        const explodeGap = (explodePct / 100) * 0.042;
+        const stepY = basePitch + explodeGap;
+        const centerOffset = -((visibleCount - 1) * stepY) * 0.42;
+
+        gl.uniform2f(state.locs.grid, item.cols, item.rows);
+        gl.uniform1f(state.locs.hasNormal, item.hasNormal ? 1.0 : 0.0);
+        gl.uniform1f(state.locs.channel, channelIndex());
+        gl.uniform3f(state.locs.light, state.lightX, state.lightY, state.lightZ);
+        gl.uniform1f(state.locs.lightInt, state.lightInt);
+        gl.uniform2f(state.locs.scale, 0.56, 0.46);
+        gl.uniform1f(state.locs.rot, rotRad);
+        gl.uniform1f(state.locs.flash, 0.0);
+
+        for (let s = 0; s < visibleCount; s++) {
+          gl.uniform2f(state.locs.cell, s, frameRow);
+          gl.uniform2f(state.locs.offset, 0.0, centerOffset + s * stepY);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         Stage Composite (1:1 / 9:16 / 16:9)
+      --------------------------------------------------------------- */
+      function fitCanvasFrame() {
+        const stage = document.querySelector(".stage-area");
+        const frame = document.getElementById("canvas-frame");
+        if (!stage || !frame) return;
+        const pad = 24;
+        const availW = Math.max(120, stage.clientWidth - pad);
+        const availH = Math.max(120, stage.clientHeight - pad);
+        const ratio = state.stageW / state.stageH;
+        let w = availW;
+        let h = w / ratio;
+        if (h > availH) {
+          h = availH;
+          w = h * ratio;
+        }
+        frame.style.width = `${Math.floor(w)}px`;
+        frame.style.height = `${Math.floor(h)}px`;
+        frame.style.aspectRatio = `${state.stageW} / ${state.stageH}`;
+      }
+
+      function setAspectRatio(ratioKey) {
+        const preset = ASPECT_PRESETS[ratioKey] || ASPECT_PRESETS["1:1"];
+        state.aspectRatio = ratioKey in ASPECT_PRESETS ? ratioKey : "1:1";
+        state.stageW = preset.w;
+        state.stageH = preset.h;
+        reelCanvas.width = preset.w;
+        reelCanvas.height = preset.h;
+        fitCanvasFrame();
+        syncUI();
+        renderFrame();
+      }
+
+      function drawStageBackground() {
+        const W = state.stageW;
+        const H = state.stageH;
+        const bg = state.background;
+        const maxDim = Math.max(W, H);
+
+        if (bg === "transparent") {
+          ctx.clearRect(0, 0, W, H);
+          return;
+        }
+
+        if (bg === "pure-dark") {
+          ctx.fillStyle = "#090b10";
+          ctx.fillRect(0, 0, W, H);
+          return;
+        }
+
+        if (bg === "white-room") {
+          // Infinite White Room (Cyclorama Studio)
+          const wallGrad = ctx.createRadialGradient(W * 0.5, H * 0.44, Math.min(W, H) * 0.12, W * 0.5, H * 0.46, maxDim * 0.78);
+          wallGrad.addColorStop(0, "#FAFBFD");
+          wallGrad.addColorStop(0.55, "#F3F5F9");
+          wallGrad.addColorStop(1, "#E6E9EF");
+          ctx.fillStyle = wallGrad;
+          ctx.fillRect(0, 0, W, H);
+
+          // Seamless curved cyclorama cove transition into studio floor
+          const floorY = Math.round(H * 0.67);
+          const coveTop = Math.round(floorY - H * 0.08);
+          const floorGrad = ctx.createLinearGradient(0, coveTop, 0, H);
+          floorGrad.addColorStop(0, "rgba(230, 233, 239, 0.0)");
+          floorGrad.addColorStop(0.22, "rgba(230, 233, 239, 0.42)");
+          floorGrad.addColorStop(0.45, "rgba(250, 251, 253, 0.75)");
+          floorGrad.addColorStop(1, "#E6E9EF");
+          ctx.fillStyle = floorGrad;
+          ctx.fillRect(0, coveTop, W, H - coveTop);
+
+          // Very faint perspective floor grid for spatial depth
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, floorY, W, H - floorY);
+          ctx.clip();
+
+          const vpX = W * 0.5;
+          const vpY = floorY - H * 0.24;
+          const floorH = H - floorY;
+
+          // Perspective radial depth lines
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.05)";
+          ctx.lineWidth = 1;
+          for (let i = -8; i <= 8; i++) {
+            const xBottom = vpX + i * (W * 0.16);
+            const tHit = (floorY - vpY) / (H - vpY);
+            const xTop = vpX + (xBottom - vpX) * tHit;
+            ctx.beginPath();
+            ctx.moveTo(xTop, floorY);
+            ctx.lineTo(xBottom, H);
+            ctx.stroke();
+          }
+
+          // Exponentially spaced horizontal depth lines
+          for (let row = 1; row <= 8; row++) {
+            const p = Math.pow(row / 8, 1.85);
+            const y = floorY + p * floorH;
+            ctx.strokeStyle = `rgba(15, 23, 42, ${(0.015 + p * 0.045).toFixed(4)})`;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(W, y);
+            ctx.stroke();
+          }
+          ctx.restore();
+          return;
+        }
+
+        if (bg === "soft-light") {
+          const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.5, maxDim * 0.78);
+          g.addColorStop(0, "#f8fafc");
+          g.addColorStop(1, "#dbe3ef");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.06)";
+          ctx.lineWidth = 1;
+          for (let x = 72; x < W; x += 72) {
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+          }
+          for (let y = 72; y < H; y += 72) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+          }
+          return;
+        }
+
+        // Default: dark-grid
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.44, 50, W * 0.5, H * 0.48, maxDim * 0.74);
+        g.addColorStop(0, "#1c2333");
+        g.addColorStop(1, "#0a0d13");
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.075)";
+        ctx.lineWidth = 1;
+        for (let x = 72; x < W; x += 72) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+        }
+        for (let y = 72; y < H; y += 72) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+        }
+
+        // Subtle studio floor horizon
+        const floorY = Math.round(H * 0.71);
+        const fGrad = ctx.createLinearGradient(0, floorY, 0, H);
+        fGrad.addColorStop(0, "rgba(22, 28, 42, 0.62)");
+        fGrad.addColorStop(1, "rgba(7, 9, 14, 0.92)");
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(0, floorY, W, H - floorY);
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.16)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, floorY);
+        ctx.lineTo(W, floorY);
+        ctx.stroke();
+      }
+
+      function drawTopLeftBadge() {
+        if (!state.badgeVisible) return;
+        const line1 = state.badgeTitle.trim();
+        const line2 = state.badgeSub.trim();
+        if (!line1 && !line2) return;
+
+        const isLight = state.background === "soft-light" || state.background === "white-room";
+        ctx.save();
+        const padL = 16;
+        const padR = 18;
+        const dotSpace = line1 ? 18 : 0;
+        const font1 = '700 24px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const font2 = '500 15px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+        let w1 = 0;
+        let w2 = 0;
+        if (line1) {
+          ctx.font = font1;
+          w1 = ctx.measureText(line1).width + dotSpace;
+        }
+        if (line2) {
+          ctx.font = font2;
+          w2 = ctx.measureText(line2).width + dotSpace;
+        }
+
+        const boxW = Math.ceil(Math.max(w1, w2) + padL + padR);
+        const boxH = line1 && line2 ? 66 : 44;
+        const x = 36;
+        const y = 34;
+
+        ctx.shadowColor = isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(0, 0, 0, 0.35)";
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+
+        ctx.fillStyle = isLight ? "rgba(255, 255, 255, 0.86)" : "rgba(15, 18, 24, 0.78)";
+        ctx.strokeStyle = isLight ? "rgba(15, 23, 42, 0.10)" : "rgba(255, 255, 255, 0.12)";
+        ctx.lineWidth = 1.5;
+
+        const r = 12;
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + boxW - r, y);
+        ctx.quadraticCurveTo(x + boxW, y, x + boxW, y + r);
+        ctx.lineTo(x + boxW, y + boxH - r);
+        ctx.quadraticCurveTo(x + boxW, y + boxH, x + boxW - r, y + boxH);
+        ctx.lineTo(x + r, y + boxH);
+        ctx.quadraticCurveTo(x, y + boxH, x, y + boxH - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowColor = "transparent";
+        ctx.stroke();
+
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        const textX = x + padL + dotSpace;
+        const titleColor = isLight ? "#0f172a" : "#f8fafc";
+        const subColor = isLight ? "#64748b" : "#94a3b8";
+
+        if (line1) {
+          const titleY = line2 ? y + 23 : y + boxH * 0.5;
+          // Crisp orange accent dot
+          ctx.fillStyle = "#F97316";
+          ctx.beginPath();
+          ctx.arc(x + padL + 5, titleY, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.font = font1;
+          ctx.fillStyle = titleColor;
+          ctx.fillText(line1, textX, titleY + 0.5);
+        }
+        if (line2) {
+          const subY = line1 ? y + 46 : y + boxH * 0.5 + 0.5;
+          ctx.font = font2;
+          ctx.fillStyle = subColor;
+          ctx.fillText(line2, line1 ? textX : x + padL, subY);
+        }
+        ctx.restore();
+      }
+
+      function drawLightIndicator() {
+        if (state.channel !== "lit") return;
+        const unit = Math.min(state.stageW, state.stageH);
+        const lx = state.stageW * 0.5 + state.lightX * unit * 0.33;
+        const ly = state.stageH * 0.5 - state.lightY * unit * 0.33;
+        ctx.save();
+        const rad = ctx.createRadialGradient(lx, ly, 2, lx, ly, 36);
+        rad.addColorStop(0, "rgba(253, 224, 71, 0.72)");
+        rad.addColorStop(0.35, "rgba(251, 146, 60, 0.26)");
+        rad.addColorStop(1, "rgba(251, 146, 60, 0)");
+        ctx.fillStyle = rad;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 36, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function stepSimulation(dt) {
+        state.t += dt;
+
+        if (state.autoSweep) {
+          const theta = state.t * 1.35;
+          state.lightX = Math.cos(theta) * 0.72;
+          state.lightY = 0.42 + Math.sin(theta * 1.0) * 0.36;
+        }
+
+        // Handle explicit Smash/Rewind button overrides
+        if (state.smashOverrideMode !== "none") {
+          const item = getActiveItem();
+          const last = item ? Math.max(0, item.cols * item.rows - 1) : 15;
+          if (state.smashOverrideMode === "smashing") {
+            state.smashPhaseT += dt;
+            const p = Math.min(1, state.smashPhaseT / 0.95);
+            state.smashFrame = Math.round(p * last);
+            state.smashFlash = Math.max(0, 1 - state.smashPhaseT / 0.35);
+            state.smashShake = state.smashPhaseT < 0.25 ? Math.sin(state.smashPhaseT * 90) * 10 * (1 - state.smashPhaseT / 0.25) : 0;
+            if (p >= 1) {
+              state.smashOverrideMode = "none";
+              state.smashMode = state.smashAutoLoop ? "loop" : "manual";
+              state.smashFlash = 0;
+              state.smashShake = 0;
+            }
+          } else if (state.smashOverrideMode === "rewinding") {
+            state.smashPhaseT += dt;
+            const rp = Math.min(1, state.smashPhaseT / 0.85);
+            const eased = rp < 0.5 ? 2 * rp * rp : 1 - Math.pow(-2 * rp + 2, 2) / 2;
+            const startFrame = state.smashRewindFrom !== undefined ? state.smashRewindFrom : last;
+            state.smashFrame = Math.round((1 - eased) * startFrame);
+            state.smashFlash = 0;
+            state.smashShake = 0;
+            if (rp >= 1) {
+              state.smashFrame = 0;
+              state.smashOverrideMode = "none";
+              state.smashMode = "manual";
+              state.lockedFrame = 0;
+              state.seqPlaying = false;
+            }
+          }
+          return;
+        }
+
+        const layout = computeTimelineLayout();
+        if (state.seqPlaying && state.lockedFrame === null && layout.totalDuration > 0) {
+          state.seqTime = (state.seqTime + dt) % layout.totalDuration;
+        }
+      }
+
+      function evaluateSequence(t) {
+        const layout = computeTimelineLayout();
+        if (layout.segments.length === 0 || layout.totalDuration <= 0) return null;
+
+        const wt = ((t % layout.totalDuration) + layout.totalDuration) % layout.totalDuration;
+
+        for (let i = 0; i < layout.segments.length; i++) {
+          const seg = layout.segments[i];
+          const isLastAndNoClosure = layout.closureDur === 0 && i === layout.segments.length - 1;
+          if (wt < seg.endT || isLastAndNoClosure) {
+            const localT = Math.max(0, wt - seg.startT);
+            const inHold = localT >= seg.playDur;
+            const p = seg.playDur > 0 ? Math.min(1, localT / seg.playDur) : 0;
+            const frame = inHold
+              ? seg.endFrame
+              : Math.min(seg.endFrame, seg.startFrame + Math.floor(p * seg.frameCount));
+
+            let flash = 0;
+            let shake = 0;
+            if (seg.item.toolMode === "mesh2smash" && !inHold) {
+              if (localT < 0.35) flash = Math.max(0, 1 - localT / 0.35);
+              if (localT < 0.25) shake = Math.sin(localT * 90) * 10 * (1 - localT / 0.25);
+            }
+
+            const totalSlices = Math.max(1, seg.item.cols);
+            const angleDeg = seg.item.toolMode === "mesh2stack"
+              ? (state.stackSpin ? (p * 360) % 360 : state.stackAngleDeg)
+              : 0;
+            const sliceLimit = seg.item.toolMode === "mesh2stack" && state.stackAutoSweep
+              ? Math.max(1, Math.round(1 + (Math.sin(p * Math.PI * 2 - Math.PI * 0.5) + 1) * 0.5 * (totalSlices - 1)))
+              : state.stackSliceLimit;
+
+            return {
+              phase: "segment",
+              closureType: "none",
+              seg,
+              item: seg.item,
+              frame,
+              flash,
+              shakeX: shake,
+              shakeY: shake * 0.55,
+              explodePct: state.stackExplode,
+              sliceLimit,
+              angleDeg,
+              blendTo: null,
+              layout,
+              wrappedTime: wt,
+            };
+          }
+        }
+
+        // Closure phase for Automatic Seamless Loop
+        const lastSeg = layout.segments[layout.segments.length - 1];
+        const firstSeg = layout.segments[0];
+        const cp = layout.closureDur > 0 ? Math.min(1, Math.max(0, (wt - layout.contentDuration) / layout.closureDur)) : 1;
+        const eased = cp < 0.5 ? 2 * cp * cp : 1 - Math.pow(-2 * cp + 2, 2) / 2;
+
+        let frame = lastSeg.endFrame;
+        let explodePct = state.stackExplode;
+        let angleDeg = state.stackSpin ? 360 : state.stackAngleDeg;
+        let blendTo = null;
+
+        if (layout.closureType === "smash-rewind") {
+          const targetEnd = firstSeg === lastSeg ? firstSeg.startFrame : 0;
+          frame = Math.round(lastSeg.endFrame + (targetEnd - lastSeg.endFrame) * eased);
+          if (firstSeg !== lastSeg && cp > 0.78) {
+            blendTo = {
+              seg: firstSeg,
+              item: firstSeg.item,
+              frame: firstSeg.startFrame,
+              alpha: (cp - 0.78) / 0.22,
+              explodePct: state.stackExplode,
+              sliceLimit: firstSeg.item.cols,
+              angleDeg: 0,
+            };
+          }
+        } else if (layout.closureType === "stack-collapse") {
+          explodePct = state.stackExplode * (1 - eased);
+          angleDeg = state.stackSpin ? 360 * (1 - eased) : state.stackAngleDeg * (1 - eased);
+          if (firstSeg === lastSeg) {
+            frame = Math.round(lastSeg.endFrame + (firstSeg.startFrame - lastSeg.endFrame) * eased);
+          } else if (cp > 0.65) {
+            blendTo = {
+              seg: firstSeg,
+              item: firstSeg.item,
+              frame: firstSeg.startFrame,
+              alpha: (cp - 0.65) / 0.35,
+              explodePct: 0,
+              sliceLimit: firstSeg.item.cols,
+              angleDeg: 0,
+            };
+          }
+        } else if (layout.closureType === "cross-blend") {
+          blendTo = {
+            seg: firstSeg,
+            item: firstSeg.item,
+            frame: firstSeg.startFrame,
+            alpha: eased,
+            explodePct: state.stackExplode,
+            sliceLimit: firstSeg.item.cols,
+            angleDeg: 0,
+          };
+        }
+
+        return {
+          phase: "closure",
+          closureType: layout.closureType,
+          seg: lastSeg,
+          item: lastSeg.item,
+          frame,
+          flash: 0,
+          shakeX: 0,
+          shakeY: 0,
+          explodePct,
+          sliceLimit: state.stackSliceLimit,
+          angleDeg,
+          blendTo,
+          layout,
+          wrappedTime: wt,
+        };
+      }
+
+      function renderItemPoseToGL(item, frame, opts = {}) {
+        if (!item) return;
+        if (item.toolMode === "mesh2sprite") {
+          const col = Math.max(0, Math.min(item.cols - 1, frame));
+          const row = Math.max(0, Math.min(item.rows - 1, state.spriteDir));
+          renderSpriteGL(item, col, row, 0);
+        } else if (item.toolMode === "mesh2stack") {
+          const row = Math.max(0, Math.min(item.rows - 1, frame));
+          const slices = opts.sliceLimit ?? state.stackSliceLimit;
+          const explode = opts.explodePct ?? state.stackExplode;
+          const angle = opts.angleDeg ?? state.stackAngleDeg;
+          renderStackGL(item, row, slices, explode, angle);
+        } else {
+          const total = Math.max(1, item.cols * item.rows);
+          const f = Math.max(0, Math.min(total - 1, frame));
+          const col = f % item.cols;
+          const row = Math.floor(f / item.cols);
+          renderSpriteGL(item, col, row, opts.flash || 0);
+        }
+      }
+
+      function renderFrame() {
+        drawStageBackground();
+
+        let ev = null;
+        let activeItem = getActiveItem();
+        let drawFrame = 0;
+        let shakeX = 0;
+        let shakeY = 0;
+        let blendTo = null;
+
+        if (state.smashOverrideMode !== "none" && activeItem) {
+          drawFrame = state.smashFrame;
+          shakeX = state.smashShake;
+          shakeY = state.smashShake * 0.55;
+          renderItemPoseToGL(activeItem, drawFrame, { flash: state.smashFlash });
+          state.lastRenderInfo = { seqUid: state.selectedSeqUid, itemId: activeItem.id, frame: drawFrame, phase: "manual-smash", closureType: "none" };
+        } else if (state.lockedFrame !== null && activeItem) {
+          drawFrame = Math.max(0, Math.min(getMaxFrameIndex(activeItem), state.lockedFrame));
+          renderItemPoseToGL(activeItem, drawFrame, {});
+          state.lastRenderInfo = { seqUid: state.selectedSeqUid, itemId: activeItem.id, frame: drawFrame, phase: "locked", closureType: "none" };
+        } else {
+          ev = evaluateSequence(state.seqTime);
+          if (ev) {
+            activeItem = ev.item;
+            drawFrame = ev.frame;
+            shakeX = ev.shakeX;
+            shakeY = ev.shakeY;
+            blendTo = ev.blendTo;
+
+            if (activeItem.toolMode === "mesh2sprite") state.spriteFrame = drawFrame;
+            else if (activeItem.toolMode === "mesh2stack") state.stackFrame = drawFrame;
+            else state.smashFrame = drawFrame;
+
+            if (blendTo && blendTo.alpha > 0.001) {
+              renderItemPoseToGL(activeItem, drawFrame, ev);
+              blendCtx.clearRect(0, 0, GL_SIZE, GL_SIZE);
+              blendCtx.imageSmoothingEnabled = false;
+              blendCtx.drawImage(glCanvas, 0, 0, GL_SIZE, GL_SIZE);
+
+              renderItemPoseToGL(blendTo.item, blendTo.frame, blendTo);
+            } else {
+              renderItemPoseToGL(activeItem, drawFrame, ev);
+            }
+
+            state.lastRenderInfo = {
+              seqUid: ev.seg.uid,
+              itemId: activeItem.id,
+              frame: drawFrame,
+              phase: ev.phase,
+              closureType: ev.closureType,
+            };
+          } else if (activeItem) {
+            renderItemPoseToGL(activeItem, 0, {});
+            state.lastRenderInfo = { seqUid: null, itemId: activeItem.id, frame: 0, phase: "idle", closureType: "none" };
+          }
+        }
+
+        checkGLError();
+
+        if (activeItem) {
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          const baseUnit = Math.min(state.stageW, state.stageH);
+          const drawSize = Math.round(baseUnit * 0.685 * state.zoom);
+          const dx = Math.round((state.stageW - drawSize) * 0.5 + shakeX);
+          const dy = Math.round((state.stageH - drawSize) * 0.52 + shakeY);
+
+          // Ground shadow: skipped on White Room (clean seamless cyclorama floor)
+          // and automatically hidden during Mesh2Smash (which bakes per-shard 3D shadows)
+          if (state.floorShadow && state.background !== "transparent" && state.background !== "white-room" && activeItem.toolMode !== "mesh2smash") {
+            ctx.fillStyle = state.background === "soft-light" ? "rgba(15, 23, 42, 0.14)" : "rgba(0, 0, 0, 0.36)";
+            ctx.beginPath();
+            ctx.ellipse(state.stageW * 0.5 + shakeX, dy + drawSize * 0.86, drawSize * 0.24, drawSize * 0.045, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (blendTo && blendTo.alpha > 0.001) {
+            ctx.globalAlpha = Math.max(0, 1 - blendTo.alpha);
+            ctx.drawImage(blendCanvas, dx, dy, drawSize, drawSize);
+            ctx.globalAlpha = Math.min(1, blendTo.alpha);
+            ctx.drawImage(glCanvas, dx, dy, drawSize, drawSize);
+            ctx.globalAlpha = 1.0;
+          } else {
+            ctx.drawImage(glCanvas, dx, dy, drawSize, drawSize);
+          }
+          ctx.restore();
+        }
+
+        drawLightIndicator();
+        drawTopLeftBadge();
+      }
+
+      /* ---------------------------------------------------------------
+         Timeline Dock & Frame Strip Rendering
+      --------------------------------------------------------------- */
+      let draggedSeqUid = null;
+
+      function renderTimelineUI() {
+        const layout = computeTimelineLayout();
+        const ruler = document.getElementById("timeline-ruler");
+        const track = document.getElementById("timeline-track");
+        const badge = document.getElementById("seq-loop-badge");
+
+        badge.textContent = `${layout.totalDuration.toFixed(2)}s · ${state.autoSeamlessLoop ? "Seamless Loop" : "Hard Loop"}`;
+        badge.classList.toggle("hard", !state.autoSeamlessLoop);
+        document.getElementById("seq-seamless").checked = state.autoSeamlessLoop;
+        document.getElementById("seq-play").textContent = state.seqPlaying && state.lockedFrame === null ? "Pause" : "Play";
+
+        // Ruler ticks
+        ruler.innerHTML = "";
+        const dur = Math.max(0.5, layout.totalDuration);
+        const step = dur <= 3 ? 0.5 : dur <= 8 ? 1 : 2;
+        for (let t = 0; t <= dur + 0.001; t += step) {
+          const tick = document.createElement("div");
+          tick.className = "tl-ruler-tick";
+          tick.style.left = `${Math.min(99, (t / dur) * 100)}%`;
+          tick.textContent = `${t.toFixed(step < 1 ? 1 : 0)}s`;
+          ruler.appendChild(tick);
+        }
+
+        // Sequence blocks
+        track.innerHTML = "";
+        if (layout.segments.length === 0) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "margin:auto;color:var(--ink-muted);font-family:var(--font-mono);font-size:11px;";
+          empty.textContent = "Timeline empty — click '+ Add Current Clip' to sequence a clip.";
+          track.appendChild(empty);
+          return;
+        }
+
+        for (const seg of layout.segments) {
+          const block = document.createElement("div");
+          block.className = "tl-block" + (seg.uid === state.selectedSeqUid ? " selected" : "");
+          block.draggable = true;
+          block.dataset.uid = seg.uid;
+          const flexPct = Math.max(10, (seg.entryDur / Math.max(0.01, layout.totalDuration)) * 100);
+          block.style.flex = `${flexPct} 1 0`;
+
+          const tagCls = seg.item.toolMode === "mesh2stack" ? "tag-stack" : seg.item.toolMode === "mesh2smash" ? "tag-smash" : "tag-sprite";
+          const tagText = seg.item.toolMode === "mesh2stack" ? "STACK" : seg.item.toolMode === "mesh2smash" ? "SMASH" : "SPRITE";
+
+          block.innerHTML = `
+            <div class="tl-block-top">
+              <span class="tl-block-name">⋮⋮ ${seg.item.name}</span>
+              <span class="clip-tag ${tagCls}">${tagText}</span>
+            </div>
+            <div class="tl-block-bottom">
+              <span>F${seg.startFrame}–${seg.endFrame} · ${seg.entryDur.toFixed(2)}s</span>
+              <span class="tl-block-actions">
+                <button type="button" class="tl-mini-btn dup" title="Duplicate block">Dup</button>
+                <button type="button" class="tl-mini-btn del" title="Remove block">×</button>
+              </span>
+            </div>
+          `;
+
+          block.addEventListener("click", (e) => {
+            if (e.target.closest(".tl-mini-btn")) return;
+            selectTimelineEntry(seg.uid, true);
+          });
+
+          block.querySelector(".dup").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = state.timeline.findIndex((x) => x.uid === seg.uid);
+            if (idx === -1) return;
+            const copy = { ...state.timeline[idx], uid: nextSeqUid() };
+            state.timeline.splice(idx + 1, 0, copy);
+            state.selectedSeqUid = copy.uid;
+            syncUI();
+          });
+
+          block.querySelector(".del").addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = state.timeline.findIndex((x) => x.uid === seg.uid);
+            if (idx === -1) return;
+            state.timeline.splice(idx, 1);
+            if (state.selectedSeqUid === seg.uid) {
+              state.selectedSeqUid = state.timeline[0] ? state.timeline[0].uid : null;
+            }
+            const nextLayout = computeTimelineLayout();
+            if (nextLayout.totalDuration > 0) {
+              state.seqTime = state.seqTime % nextLayout.totalDuration;
+            } else {
+              state.seqTime = 0;
+            }
+            syncUI();
+          });
+
+          block.addEventListener("dragstart", (e) => {
+            draggedSeqUid = seg.uid;
+            block.classList.add("dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", seg.uid);
+            }
+          });
+          block.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+            if (draggedSeqUid && draggedSeqUid !== seg.uid) {
+              block.classList.add("drag-over");
+            }
+          });
+          block.addEventListener("dragleave", () => {
+            block.classList.remove("drag-over");
+          });
+          block.addEventListener("drop", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            block.classList.remove("drag-over");
+            const srcUid = (e.dataTransfer && e.dataTransfer.getData("text/plain")) || draggedSeqUid;
+            if (!srcUid || srcUid === seg.uid) return;
+            const fromIdx = state.timeline.findIndex((x) => x.uid === srcUid);
+            const toIdx = state.timeline.findIndex((x) => x.uid === seg.uid);
+            if (fromIdx === -1 || toIdx === -1) return;
+            const [moved] = state.timeline.splice(fromIdx, 1);
+            state.timeline.splice(toIdx, 0, moved);
+            draggedSeqUid = null;
+            syncUI();
+          });
+          block.addEventListener("dragend", () => {
+            draggedSeqUid = null;
+            track.querySelectorAll(".tl-block").forEach((el) => el.classList.remove("dragging", "drag-over"));
+          });
+
+          track.appendChild(block);
+        }
+
+        if (layout.closureDur > 0) {
+          const tail = document.createElement("div");
+          tail.className = "tl-closure-pill";
+          const tailFlex = Math.max(8, (layout.closureDur / Math.max(0.01, layout.totalDuration)) * 100);
+          tail.style.flex = `${tailFlex} 1 0`;
+          tail.innerHTML = `<strong>↺ ${layout.closureLabel}</strong><span>${layout.closureDur.toFixed(2)}s</span>`;
+          track.appendChild(tail);
+        }
+      }
+
+      function renderFrameStrip(item, entry) {
+        const strip = document.getElementById("frame-strip");
+        strip.innerHTML = "";
+        if (!item) return;
+
+        const maxIdx = getMaxFrameIndex(item);
+        const startF = entry ? entry.startFrame : 0;
+        const endF = entry ? entry.endFrame : maxIdx;
+        const activeF = state.lockedFrame !== null
+          ? state.lockedFrame
+          : (state.lastRenderInfo.itemId === item.id ? state.lastRenderInfo.frame : 0);
+
+        const cellW = Math.max(1, Math.floor(item.width / Math.max(1, item.cols)));
+        const cellH = Math.max(1, Math.floor(item.height / Math.max(1, item.rows)));
+        const count = Math.min(32, maxIdx + 1);
+
+        for (let f = 0; f < count; f++) {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "frame-tile";
+          if (f >= startF && f <= endF) tile.classList.add("in-range");
+          if (f === startF) tile.classList.add("is-start");
+          if (f === endF) tile.classList.add("is-end");
+          if (f === activeF) tile.classList.add("is-active");
+          tile.dataset.frame = String(f);
+          tile.title = `Frame ${f} (Click to preview · Shift+Click to set End)`;
+
+          const c = document.createElement("canvas");
+          c.width = 28;
+          c.height = 28;
+          const cCtx = c.getContext("2d");
+          cCtx.imageSmoothingEnabled = false;
+          if (item.albedoSource) {
+            let sx = 0, sy = 0;
+            if (item.toolMode === "mesh2sprite") {
+              sx = f * cellW;
+              sy = Math.min(item.rows - 1, state.spriteDir) * cellH;
+            } else if (item.toolMode === "mesh2stack") {
+              sx = Math.floor(item.cols / 2) * cellW;
+              sy = f * cellH;
+            } else {
+              sx = (f % item.cols) * cellW;
+              sy = Math.floor(f / item.cols) * cellH;
+            }
+            cCtx.drawImage(item.albedoSource, sx, sy, cellW, cellH, 0, 0, 28, 28);
+          }
+
+          const lbl = document.createElement("span");
+          lbl.textContent = String(f);
+          tile.appendChild(c);
+          tile.appendChild(lbl);
+
+          tile.addEventListener("click", (e) => {
+            if (e.shiftKey && entry) {
+              entry.endFrame = Math.max(entry.startFrame, f);
+              state.lockedFrame = null;
+              syncUI();
+              return;
+            }
+            state.lockedFrame = f;
+            state.seqPlaying = false;
+            state.playing = false;
+            if (item.toolMode === "mesh2sprite") state.spriteFrame = f;
+            else if (item.toolMode === "mesh2stack") state.stackFrame = f;
+            else state.smashFrame = f;
+            syncUI();
+          });
+
+          strip.appendChild(tile);
+        }
+      }
+
+      /* ---------------------------------------------------------------
+         UI Sync & Event Wiring
+      --------------------------------------------------------------- */
+      function syncUI() {
+        const item = getActiveItem();
+        if (!item) return;
+        const entry = getSelectedTimelineEntry();
+        const maxIdx = getMaxFrameIndex(item);
+
+        // Clip list
+        const list = document.getElementById("clip-list");
+        list.innerHTML = "";
+        for (const it of state.items) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "clip-item" + (it.id === item.id ? " active" : "");
+          const tagCls = it.toolMode === "mesh2stack" ? "tag-stack" : it.toolMode === "mesh2smash" ? "tag-smash" : "tag-sprite";
+          const tagText = it.toolMode === "mesh2stack" ? "Stack" : it.toolMode === "mesh2smash" ? "Smash" : "Sprite";
+          btn.innerHTML = `<span class="clip-name">${it.name}</span><span class="clip-tag ${tagCls}">${tagText}</span>`;
+          btn.onclick = () => selectItem(it.id);
+          list.appendChild(btn);
+        }
+
+        // Pills
+        const pills = document.getElementById("asset-pills");
+        pills.innerHTML = `
+          <span class="pill ok">Albedo ✓ (${item.width}×${item.height})</span>
+          <span class="pill ${item.hasNormal ? "ok" : "warn"}">${item.hasNormal ? "Normal ✓" : "Normal: None (Flat)"}</span>
+          <span class="pill ${item.hasMeta ? "ok" : "warn"}">${item.hasMeta ? "JSON ✓" : "JSON: Auto-Grid"}</span>
+        `;
+
+        // Sheet layout inputs
+        document.getElementById("tool-mode").value = item.toolMode;
+        document.getElementById("input-cols").value = item.cols;
+        document.getElementById("input-rows").value = item.rows;
+        document.getElementById("input-fps").value = item.fps;
+
+        // Show active tool section
+        document.getElementById("ctrl-sprite").classList.toggle("hidden", item.toolMode !== "mesh2sprite");
+        document.getElementById("ctrl-stack").classList.toggle("hidden", item.toolMode !== "mesh2stack");
+        document.getElementById("ctrl-smash").classList.toggle("hidden", item.toolMode !== "mesh2smash");
+
+        // Sprite controls
+        const dirSel = document.getElementById("sprite-dir-select");
+        dirSel.innerHTML = "";
+        for (let r = 0; r < item.rows; r++) {
+          const opt = document.createElement("option");
+          opt.value = String(r);
+          opt.textContent = (item.directionLabels && item.directionLabels[r]) || `Row ${r}`;
+          dirSel.appendChild(opt);
+        }
+        state.spriteDir = Math.max(0, Math.min(item.rows - 1, state.spriteDir));
+        dirSel.value = String(state.spriteDir);
+        const sRange = document.getElementById("sprite-frame-range");
+        sRange.max = String(Math.max(0, item.cols - 1));
+        sRange.value = String(Math.min(item.cols - 1, state.spriteFrame));
+        document.getElementById("sprite-play").textContent = state.seqPlaying && state.lockedFrame === null ? "Pause" : "Play";
+
+        // Stack controls
+        const totalSlices = Math.max(1, item.cols);
+        const sliceRange = document.getElementById("stack-slice");
+        sliceRange.max = String(totalSlices);
+        state.stackSliceLimit = Math.max(1, Math.min(totalSlices, state.stackSliceLimit));
+        sliceRange.value = String(state.stackSliceLimit);
+        document.getElementById("stack-explode").value = String(state.stackExplode);
+        document.getElementById("stack-explode-lbl").textContent = `${state.stackExplode}%`;
+        document.getElementById("stack-slice-lbl").textContent = `${state.stackSliceLimit} / ${totalSlices}`;
+        document.getElementById("stack-auto-sweep").checked = state.stackAutoSweep;
+        document.getElementById("stack-spin").checked = state.stackSpin;
+        document.getElementById("stack-play").textContent = state.seqPlaying && state.lockedFrame === null ? "Pause" : "Play";
+
+        // Smash controls
+        const smashTotal = Math.max(1, item.cols * item.rows);
+        const smRange = document.getElementById("smash-frame-range");
+        smRange.max = String(Math.max(0, smashTotal - 1));
+        smRange.value = String(Math.min(smashTotal - 1, state.smashFrame));
+        document.getElementById("smash-auto-loop").checked = state.smashAutoLoop;
+
+        // Frame range inputs & Frame Strip
+        const rStart = document.getElementById("range-start-frame");
+        const rEnd = document.getElementById("range-end-frame");
+        const rHold = document.getElementById("range-hold-end");
+        rStart.max = String(maxIdx);
+        rEnd.max = String(maxIdx);
+        if (entry && entry.itemId === item.id) {
+          entry.startFrame = Math.max(0, Math.min(maxIdx, entry.startFrame));
+          entry.endFrame = Math.max(entry.startFrame, Math.min(maxIdx, entry.endFrame));
+          rStart.value = String(entry.startFrame);
+          rEnd.value = String(entry.endFrame);
+          rHold.value = String(entry.holdEndSec || 0);
+        } else {
+          rStart.value = "0";
+          rEnd.value = String(maxIdx);
+          rHold.value = "0";
+        }
+        renderFrameStrip(item, entry && entry.itemId === item.id ? entry : null);
+
+        // Aspect Ratio & Resolution Pill
+        document.querySelectorAll("#aspect-presets .btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.aspect === state.aspectRatio);
+        });
+        const resBadge = document.getElementById("stage-res-badge");
+        if (resBadge) {
+          resBadge.textContent = `${state.stageW}×${state.stageH}`;
+        }
+
+        // Background buttons & Stage Status Pill
+        document.querySelectorAll("#bg-presets .btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.bg === state.background);
+        });
+        document.getElementById("canvas-frame").classList.toggle("bg-transparent", state.background === "transparent");
+        document.getElementById("floor-shadow-toggle").checked = state.floorShadow;
+        const bgNames = {
+          "dark-grid": "Dark Grid",
+          "pure-dark": "Pure Dark",
+          "soft-light": "Soft Light",
+          "white-room": "White Room",
+          "transparent": "Transparent",
+        };
+        const statusPill = document.getElementById("stage-status-pill");
+        if (statusPill) {
+          statusPill.textContent = `${state.aspectRatio} · ${state.stageW}×${state.stageH} · ${bgNames[state.background] || state.background}`;
+        }
+
+        // Channel buttons
+        document.querySelectorAll("[data-chan]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.chan === state.channel);
+        });
+        document.getElementById("auto-sweep").checked = state.autoSweep;
+
+        renderTimelineUI();
+        updateLiveLabels();
+      }
+
+      function updateLiveLabels() {
+        const item = getActiveItem();
+        if (!item) return;
+        const layout = computeTimelineLayout();
+        const dur = Math.max(0.01, layout.totalDuration);
+        const wt = layout.totalDuration > 0 ? ((state.seqTime % dur) + dur) % dur : 0;
+
+        document.getElementById("seq-timecode").textContent = `${wt.toFixed(2)}s / ${layout.totalDuration.toFixed(2)}s`;
+        const ph = document.getElementById("timeline-playhead");
+        if (ph) {
+          ph.style.left = `${Math.min(99.6, (wt / dur) * 100)}%`;
+        }
+
+        document.getElementById("lbl-light-pos").textContent = `(${state.lightX.toFixed(2)}, ${state.lightY.toFixed(2)})`;
+        if (item.toolMode === "mesh2sprite") {
+          document.getElementById("lbl-frame-readout").textContent = `F ${state.spriteFrame}/${Math.max(0, item.cols - 1)}`;
+          document.getElementById("sprite-frame-lbl").textContent = String(state.spriteFrame);
+          document.getElementById("sprite-frame-range").value = String(state.spriteFrame);
+        } else if (item.toolMode === "mesh2stack") {
+          document.getElementById("lbl-frame-readout").textContent = `F ${state.stackFrame}/${Math.max(0, item.rows - 1)}`;
+          document.getElementById("stack-slice-lbl").textContent = `${state.stackSliceLimit} / ${item.cols}`;
+          document.getElementById("stack-slice").value = String(state.stackSliceLimit);
+          document.getElementById("stack-angle-lbl").textContent = `${Math.round(state.stackAngleDeg)}°`;
+          document.getElementById("stack-angle").value = String(Math.round(state.stackAngleDeg));
+        } else {
+          const total = Math.max(1, item.cols * item.rows);
+          document.getElementById("lbl-frame-readout").textContent = `F ${state.smashFrame}/${total - 1}`;
+          document.getElementById("smash-frame-lbl").textContent = String(state.smashFrame);
+          document.getElementById("smash-frame-range").value = String(state.smashFrame);
+        }
+
+        const activeF = state.lockedFrame !== null
+          ? state.lockedFrame
+          : (state.lastRenderInfo.itemId === item.id ? state.lastRenderInfo.frame : -1);
+        const strip = document.getElementById("frame-strip");
+        if (strip) {
+          strip.querySelectorAll(".frame-tile").forEach((tile) => {
+            tile.classList.toggle("is-active", Number(tile.dataset.frame) === activeF);
+          });
+        }
+      }
+
+      function bindEvents() {
+        // File inputs & Drag/Drop
+        document.getElementById("file-input").addEventListener("change", (e) => {
+          handleDroppedOrSelectedFiles(e.target.files);
+          e.target.value = "";
+        });
+        document.getElementById("normal-input").addEventListener("change", (e) => {
+          if (e.target.files[0]) attachNormalToActive(e.target.files[0]);
+          e.target.value = "";
+        });
+        document.getElementById("btn-clear-normal").addEventListener("click", clearNormalFromActive);
+        document.getElementById("json-input").addEventListener("change", async (e) => {
+          const f = e.target.files[0];
+          e.target.value = "";
+          if (!f) return;
+          try {
+            applyMetaToActiveItem(JSON.parse(await f.text()));
+          } catch {
+            setNotice(`Invalid JSON in "${f.name}".`, true);
+          }
+        });
+
+        let dragDepth = 0;
+        const overlay = document.getElementById("drop-overlay");
+        window.addEventListener("dragenter", (e) => {
+          if (draggedSeqUid) return;
+          e.preventDefault();
+          dragDepth++;
+          overlay.classList.add("active");
+        });
+        window.addEventListener("dragover", (e) => {
+          if (!draggedSeqUid) e.preventDefault();
+        });
+        window.addEventListener("dragleave", (e) => {
+          if (draggedSeqUid) return;
+          e.preventDefault();
+          dragDepth = Math.max(0, dragDepth - 1);
+          if (dragDepth === 0) overlay.classList.remove("active");
+        });
+        window.addEventListener("drop", (e) => {
+          if (draggedSeqUid) return;
+          e.preventDefault();
+          dragDepth = 0;
+          overlay.classList.remove("active");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            handleDroppedOrSelectedFiles(e.dataTransfer.files);
+          }
+        });
+
+        // Timeline controls & ruler scrubbing
+        document.getElementById("seq-play").addEventListener("click", () => {
+          if (state.lockedFrame !== null) {
+            state.lockedFrame = null;
+            state.seqPlaying = true;
+            state.playing = true;
+          } else {
+            state.seqPlaying = !state.seqPlaying;
+            state.playing = state.seqPlaying;
+          }
+          syncUI();
+        });
+        document.getElementById("seq-seamless").addEventListener("change", (e) => {
+          state.autoSeamlessLoop = e.target.checked;
+          syncUI();
+        });
+        document.getElementById("seq-add-clip").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          const entry = addItemToTimeline(item, item.toolMode === "mesh2smash" ? 0.35 : 0);
+          selectTimelineEntry(entry.uid, true);
+        });
+        document.getElementById("seq-trio-preset").addEventListener("click", () => {
+          const sprite = state.items.find((x) => x.toolMode === "mesh2sprite") || state.items[0];
+          const stack = state.items.find((x) => x.toolMode === "mesh2stack") || state.items[1] || sprite;
+          const smash = state.items.find((x) => x.toolMode === "mesh2smash") || state.items[2] || sprite;
+          state.timeline = [
+            { uid: nextSeqUid(), itemId: sprite.id, startFrame: 0, endFrame: getMaxFrameIndex(sprite), holdEndSec: 0 },
+            { uid: nextSeqUid(), itemId: stack.id, startFrame: 0, endFrame: getMaxFrameIndex(stack), holdEndSec: 0 },
+            { uid: nextSeqUid(), itemId: smash.id, startFrame: 0, endFrame: getMaxFrameIndex(smash), holdEndSec: 0.35 },
+          ];
+          state.selectedSeqUid = state.timeline[0].uid;
+          state.activeId = sprite.id;
+          state.autoSeamlessLoop = true;
+          state.lockedFrame = null;
+          state.smashOverrideMode = "none";
+          state.seqPlaying = true;
+          state.playing = true;
+          state.seqTime = 0;
+          syncUI();
+        });
+
+        const tlShell = document.getElementById("tl-track-shell");
+        const ruler = document.getElementById("timeline-ruler");
+        let scrubbing = false;
+        function scrubAtClientX(clientX) {
+          const rect = tlShell.getBoundingClientRect();
+          const p = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+          const layout = computeTimelineLayout();
+          state.lockedFrame = null;
+          state.smashOverrideMode = "none";
+          state.seqTime = p * layout.totalDuration;
+          renderFrame();
+          updateLiveLabels();
+        }
+        ruler.addEventListener("pointerdown", (e) => {
+          scrubbing = true;
+          scrubAtClientX(e.clientX);
+        });
+        window.addEventListener("pointermove", (e) => {
+          if (scrubbing) scrubAtClientX(e.clientX);
+        });
+        window.addEventListener("pointerup", () => {
+          scrubbing = false;
+        });
+
+        // Custom Frame Range inputs & Set In/Out
+        document.getElementById("range-start-frame").addEventListener("change", (e) => {
+          const item = getActiveItem();
+          const entry = getSelectedTimelineEntry();
+          if (!item || !entry) return;
+          const maxIdx = getMaxFrameIndex(item);
+          entry.startFrame = Math.max(0, Math.min(maxIdx, parseInt(e.target.value, 10) || 0));
+          if (entry.endFrame < entry.startFrame) entry.endFrame = entry.startFrame;
+          state.lockedFrame = null;
+          syncUI();
+        });
+        document.getElementById("range-end-frame").addEventListener("change", (e) => {
+          const item = getActiveItem();
+          const entry = getSelectedTimelineEntry();
+          if (!item || !entry) return;
+          const maxIdx = getMaxFrameIndex(item);
+          entry.endFrame = Math.max(entry.startFrame, Math.min(maxIdx, parseInt(e.target.value, 10) || 0));
+          state.lockedFrame = null;
+          syncUI();
+        });
+        document.getElementById("range-hold-end").addEventListener("change", (e) => {
+          const entry = getSelectedTimelineEntry();
+          if (!entry) return;
+          entry.holdEndSec = Math.max(0, Math.min(10, parseFloat(e.target.value) || 0));
+          syncUI();
+        });
+        document.getElementById("btn-set-in").addEventListener("click", () => {
+          const item = getActiveItem();
+          const entry = getSelectedTimelineEntry();
+          if (!item || !entry) return;
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.lastRenderInfo.frame;
+          entry.startFrame = Math.max(0, Math.min(getMaxFrameIndex(item), cur));
+          if (entry.endFrame < entry.startFrame) entry.endFrame = entry.startFrame;
+          syncUI();
+        });
+        document.getElementById("btn-set-out").addEventListener("click", () => {
+          const item = getActiveItem();
+          const entry = getSelectedTimelineEntry();
+          if (!item || !entry) return;
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.lastRenderInfo.frame;
+          entry.endFrame = Math.max(entry.startFrame, Math.min(getMaxFrameIndex(item), cur));
+          syncUI();
+        });
+
+        // Sheet inspector overrides
+        document.getElementById("tool-mode").addEventListener("change", (e) => {
+          const item = getActiveItem();
+          if (!item) return;
+          item.toolMode = e.target.value;
+          const entry = getSelectedTimelineEntry();
+          if (entry && entry.itemId === item.id) {
+            entry.startFrame = 0;
+            entry.endFrame = getMaxFrameIndex(item);
+          }
+          resetMotionForItem(item);
+          syncUI();
+        });
+        document.getElementById("input-cols").addEventListener("change", (e) => {
+          const item = getActiveItem();
+          if (!item) return;
+          item.cols = Math.max(1, Math.min(256, parseInt(e.target.value, 10) || 1));
+          const maxIdx = getMaxFrameIndex(item);
+          state.timeline.forEach((en) => {
+            if (en.itemId === item.id) {
+              en.startFrame = Math.min(en.startFrame, maxIdx);
+              en.endFrame = maxIdx;
+            }
+          });
+          state.spriteFrame = Math.min(state.spriteFrame, item.cols - 1);
+          state.stackSliceLimit = Math.min(state.stackSliceLimit, item.cols);
+          syncUI();
+        });
+        document.getElementById("input-rows").addEventListener("change", (e) => {
+          const item = getActiveItem();
+          if (!item) return;
+          item.rows = Math.max(1, Math.min(256, parseInt(e.target.value, 10) || 1));
+          item.directionLabels = Array.from({ length: item.rows }, (_, i) => (item.directionLabels[i] || `Row ${i}`));
+          const maxIdx = getMaxFrameIndex(item);
+          state.timeline.forEach((en) => {
+            if (en.itemId === item.id) {
+              en.startFrame = Math.min(en.startFrame, maxIdx);
+              en.endFrame = maxIdx;
+            }
+          });
+          state.spriteDir = Math.min(state.spriteDir, item.rows - 1);
+          syncUI();
+        });
+        document.getElementById("input-fps").addEventListener("change", (e) => {
+          const item = getActiveItem();
+          if (!item) return;
+          item.fps = Math.max(1, Math.min(60, parseInt(e.target.value, 10) || 10));
+          syncUI();
+        });
+        document.getElementById("btn-auto-grid").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          const g = inferGridFromImage(item.width, item.height);
+          item.cols = g.cols;
+          item.rows = g.rows;
+          syncUI();
+          setNotice(`Auto-inferred grid ${g.cols}×${g.rows} for ${item.width}×${item.height}.`);
+        });
+
+        // Stage & Badge
+        document.querySelectorAll("#aspect-presets .btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setAspectRatio(btn.dataset.aspect);
+          });
+        });
+        document.querySelectorAll("#bg-presets .btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.background = btn.dataset.bg;
+            syncUI();
+          });
+        });
+        document.getElementById("badge-title-input").addEventListener("input", (e) => {
+          state.badgeTitle = e.target.value;
+        });
+        document.getElementById("badge-sub-input").addEventListener("input", (e) => {
+          state.badgeSub = e.target.value;
+        });
+        document.getElementById("label-visible").addEventListener("change", (e) => {
+          state.badgeVisible = e.target.checked;
+        });
+        document.getElementById("floor-shadow-toggle").addEventListener("change", (e) => {
+          state.floorShadow = e.target.checked;
+        });
+        document.getElementById("range-zoom").addEventListener("input", (e) => {
+          state.zoom = parseFloat(e.target.value);
+          document.getElementById("lbl-zoom").textContent = `${state.zoom.toFixed(2)}×`;
+          document.getElementById("lbl-scale").textContent = `${Math.round(state.zoom * 100)}%`;
+        });
+
+        // Lighting & Channels
+        document.querySelectorAll("[data-chan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.channel = btn.dataset.chan;
+            syncUI();
+          });
+        });
+        document.getElementById("auto-sweep").addEventListener("change", (e) => {
+          state.autoSweep = e.target.checked;
+        });
+        document.getElementById("range-lz").addEventListener("input", (e) => {
+          state.lightZ = parseFloat(e.target.value);
+          document.getElementById("lbl-lz").textContent = state.lightZ.toFixed(2);
+        });
+        document.getElementById("range-lint").addEventListener("input", (e) => {
+          state.lightInt = parseFloat(e.target.value);
+          document.getElementById("lbl-lint").textContent = state.lightInt.toFixed(2);
+        });
+
+        // Interactive pointer light on stage
+        const frame = document.getElementById("canvas-frame");
+        function updatePointerLight(ev) {
+          const rect = frame.getBoundingClientRect();
+          const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = 1 - ((ev.clientY - rect.top) / rect.height) * 2;
+          state.lightX = Math.max(-1.2, Math.min(1.2, nx));
+          state.lightY = Math.max(-1.2, Math.min(1.2, ny));
+        }
+        frame.addEventListener("pointerdown", (e) => {
+          state.pointerHover = true;
+          state.autoSweep = false;
+          document.getElementById("auto-sweep").checked = false;
+          updatePointerLight(e);
+        });
+        frame.addEventListener("pointermove", (e) => {
+          if (e.buttons > 0 || !state.autoSweep) {
+            updatePointerLight(e);
+          }
+        });
+
+        // Sprite controls
+        document.getElementById("sprite-dir-select").addEventListener("change", (e) => {
+          state.spriteDir = parseInt(e.target.value, 10) || 0;
+          syncUI();
+        });
+        document.getElementById("sprite-dir-prev").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.spriteDir = (state.spriteDir - 1 + item.rows) % item.rows;
+          syncUI();
+        });
+        document.getElementById("sprite-dir-next").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.spriteDir = (state.spriteDir + 1) % item.rows;
+          syncUI();
+        });
+        document.getElementById("sprite-play").addEventListener("click", () => {
+          if (state.lockedFrame !== null) {
+            state.lockedFrame = null;
+            state.seqPlaying = true;
+          } else {
+            state.seqPlaying = !state.seqPlaying;
+          }
+          state.playing = state.seqPlaying;
+          syncUI();
+        });
+        document.getElementById("sprite-step-prev").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.seqPlaying = false;
+          state.playing = false;
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.spriteFrame;
+          state.spriteFrame = (cur - 1 + item.cols) % item.cols;
+          state.lockedFrame = state.spriteFrame;
+          syncUI();
+        });
+        document.getElementById("sprite-step-next").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.seqPlaying = false;
+          state.playing = false;
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.spriteFrame;
+          state.spriteFrame = (cur + 1) % item.cols;
+          state.lockedFrame = state.spriteFrame;
+          syncUI();
+        });
+        document.getElementById("sprite-frame-range").addEventListener("input", (e) => {
+          state.seqPlaying = false;
+          state.playing = false;
+          state.spriteFrame = parseInt(e.target.value, 10) || 0;
+          state.lockedFrame = state.spriteFrame;
+          syncUI();
+        });
+
+        // Stack controls
+        document.getElementById("stack-explode").addEventListener("input", (e) => {
+          state.stackExplode = parseInt(e.target.value, 10) || 0;
+          document.getElementById("stack-explode-lbl").textContent = `${state.stackExplode}%`;
+        });
+        document.getElementById("stack-slice").addEventListener("input", (e) => {
+          state.stackAutoSweep = false;
+          document.getElementById("stack-auto-sweep").checked = false;
+          state.stackSliceLimit = parseInt(e.target.value, 10) || 1;
+          updateLiveLabels();
+        });
+        document.getElementById("stack-auto-sweep").addEventListener("change", (e) => {
+          state.stackAutoSweep = e.target.checked;
+        });
+        document.getElementById("stack-spin").addEventListener("change", (e) => {
+          state.stackSpin = e.target.checked;
+        });
+        document.getElementById("stack-angle").addEventListener("input", (e) => {
+          state.stackSpin = false;
+          document.getElementById("stack-spin").checked = false;
+          state.stackAngleDeg = parseFloat(e.target.value) || 0;
+          updateLiveLabels();
+        });
+        document.getElementById("stack-play").addEventListener("click", () => {
+          if (state.lockedFrame !== null) {
+            state.lockedFrame = null;
+            state.seqPlaying = true;
+          } else {
+            state.seqPlaying = !state.seqPlaying;
+          }
+          state.playing = state.seqPlaying;
+          syncUI();
+        });
+        document.getElementById("stack-step-prev").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.seqPlaying = false;
+          state.playing = false;
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.stackFrame;
+          state.stackFrame = (cur - 1 + item.rows) % item.rows;
+          state.lockedFrame = state.stackFrame;
+          syncUI();
+        });
+        document.getElementById("stack-step-next").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          state.seqPlaying = false;
+          state.playing = false;
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.stackFrame;
+          state.stackFrame = (cur + 1) % item.rows;
+          state.lockedFrame = state.stackFrame;
+          syncUI();
+        });
+
+        // Smash controls
+        document.getElementById("smash-trigger").addEventListener("click", triggerSmash);
+        document.getElementById("smash-rewind").addEventListener("click", triggerRewind);
+        document.getElementById("smash-auto-loop").addEventListener("change", (e) => {
+          state.smashAutoLoop = e.target.checked;
+          state.smashMode = e.target.checked ? "loop" : "manual";
+          if (e.target.checked) {
+            state.lockedFrame = null;
+            state.smashOverrideMode = "none";
+          }
+        });
+        document.getElementById("smash-step-prev").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          const total = Math.max(1, item.cols * item.rows);
+          state.smashAutoLoop = false;
+          state.smashOverrideMode = "none";
+          state.smashMode = "manual";
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.smashFrame;
+          state.smashFrame = (cur - 1 + total) % total;
+          state.lockedFrame = state.smashFrame;
+          syncUI();
+        });
+        document.getElementById("smash-step-next").addEventListener("click", () => {
+          const item = getActiveItem();
+          if (!item) return;
+          const total = Math.max(1, item.cols * item.rows);
+          state.smashAutoLoop = false;
+          state.smashOverrideMode = "none";
+          state.smashMode = "manual";
+          const cur = state.lockedFrame !== null ? state.lockedFrame : state.smashFrame;
+          state.smashFrame = (cur + 1) % total;
+          state.lockedFrame = state.smashFrame;
+          syncUI();
+        });
+        document.getElementById("smash-frame-range").addEventListener("input", (e) => {
+          state.smashAutoLoop = false;
+          state.smashOverrideMode = "none";
+          state.smashMode = "manual";
+          state.smashFrame = parseInt(e.target.value, 10) || 0;
+          state.lockedFrame = state.smashFrame;
+          syncUI();
+        });
+
+        // Sidebar toggle, Clean Record Mode, Video Capture & PNG export
+        const toggleBtn = document.getElementById("btn-toggle-sidebar");
+        const cleanBtn = document.getElementById("btn-clean-record");
+        const recordBtn = document.getElementById("btn-record-video");
+
+        function toggleSidebar() {
+          if (state.cleanRecordMode) setCleanRecordMode(false);
+          document.body.classList.toggle("sidebar-hidden");
+          toggleBtn.textContent = document.body.classList.contains("sidebar-hidden") ? "Show Panels [H]" : "Hide Panels [H]";
+          fitCanvasFrame();
+        }
+        function setCleanRecordMode(active) {
+          state.cleanRecordMode = Boolean(active);
+          document.body.classList.toggle("clean-record-mode", state.cleanRecordMode);
+          cleanBtn.classList.toggle("active", state.cleanRecordMode);
+          fitCanvasFrame();
+        }
+
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        function toggleVideoRecording() {
+          if (mediaRecorder && mediaRecorder.state === "recording") {
+            mediaRecorder.stop();
+            recordBtn.textContent = "Record Video";
+            recordBtn.classList.remove("active");
+            return;
+          }
+          if (typeof reelCanvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+            setNotice("MediaRecorder video capture is unavailable in this browser.", true);
+            return;
+          }
+          try {
+            const stream = reelCanvas.captureStream(30);
+            const mimeType = MediaRecorder.isTypeSupported("video/webm;codecs=vp9")
+              ? "video/webm;codecs=vp9"
+              : "video/webm";
+            mediaRecorder = new MediaRecorder(stream, { mimeType });
+            recordedChunks = [];
+            mediaRecorder.ondataavailable = (ev) => {
+              if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
+            };
+            mediaRecorder.onstop = () => {
+              const blob = new Blob(recordedChunks, { type: "video/webm" });
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement("a");
+              a.download = `mesh2_reel_studio_${Date.now()}.webm`;
+              a.href = url;
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(url), 1000);
+            };
+            mediaRecorder.start();
+            recordBtn.textContent = "Stop Rec ●";
+            recordBtn.classList.add("active");
+          } catch (err) {
+            setNotice(err.message || "Could not start canvas video recording.", true);
+          }
+        }
+
+        window.addEventListener("resize", fitCanvasFrame);
+        toggleBtn.addEventListener("click", toggleSidebar);
+        cleanBtn.addEventListener("click", () => setCleanRecordMode(!state.cleanRecordMode));
+        recordBtn.addEventListener("click", toggleVideoRecording);
+        window.addEventListener("keydown", (e) => {
+          if (e.target && ["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+          if (e.key === "h" || e.key === "H") toggleSidebar();
+          else if (e.key === "r" || e.key === "R") setCleanRecordMode(!state.cleanRecordMode);
+          else if (e.key === "Escape" && state.cleanRecordMode) setCleanRecordMode(false);
+        });
+
+        document.getElementById("btn-export-png").addEventListener("click", () => {
+          renderFrame();
+          const a = document.createElement("a");
+          a.download = `mesh2_reel_studio_${Date.now()}.png`;
+          a.href = reelCanvas.toDataURL("image/png");
+          a.click();
+        });
+      }
+
+      function tick(now) {
+        const dt = Math.min(0.05, Math.max(0, (now - state.lastNow) / 1000));
+        state.lastNow = now;
+        stepSimulation(dt);
+        renderFrame();
+        updateLiveLabels();
+        requestAnimationFrame(tick);
+      }
+
+      function bootstrap() {
+        initGL();
+        state.items = [
+          buildDemoSpriteKnight(),
+          buildDemoStackRacer(),
+          buildDemoSmashCrate(),
+        ];
+        state.timeline = [
+          { uid: nextSeqUid(), itemId: state.items[0].id, startFrame: 0, endFrame: getMaxFrameIndex(state.items[0]), holdEndSec: 0 },
+          { uid: nextSeqUid(), itemId: state.items[1].id, startFrame: 0, endFrame: getMaxFrameIndex(state.items[1]), holdEndSec: 0 },
+          { uid: nextSeqUid(), itemId: state.items[2].id, startFrame: 0, endFrame: getMaxFrameIndex(state.items[2]), holdEndSec: 0.35 },
+        ];
+        state.selectedSeqUid = state.timeline[0].uid;
+        state.activeId = state.items[0].id;
+        bindEvents();
+        fitCanvasFrame();
+        syncUI();
+        renderFrame();
+        requestAnimationFrame(tick);
+
+        // Read-only diagnostic handle for inspection & verification
+        window.__M2_STUDIO__ = {
+          getState: () => ({
+            activeId: state.activeId,
+            aspectRatio: state.aspectRatio,
+            stageW: state.stageW,
+            stageH: state.stageH,
+            background: state.background,
+            floorShadow: state.floorShadow,
+            cleanRecordMode: state.cleanRecordMode,
+            badgeTitle: state.badgeTitle,
+            badgeSub: state.badgeSub,
+            badgeVisible: state.badgeVisible,
+            channel: state.channel,
+            autoSweep: state.autoSweep,
+            spriteDir: state.spriteDir,
+            spriteFrame: state.spriteFrame,
+            stackExplode: state.stackExplode,
+            stackSliceLimit: state.stackSliceLimit,
+            smashFrame: state.smashFrame,
+            smashMode: state.smashMode,
+            smashOverrideMode: state.smashOverrideMode,
+            glErrors: state.glErrors.slice(),
+          }),
+          getActiveItem: () => {
+            const it = getActiveItem();
+            if (!it) return null;
+            return {
+              id: it.id,
+              name: it.name,
+              toolMode: it.toolMode,
+              cols: it.cols,
+              rows: it.rows,
+              fps: it.fps,
+              hasNormal: it.hasNormal,
+              hasMeta: it.hasMeta,
+              width: it.width,
+              height: it.height,
+            };
+          },
+          getTimeline: () => computeTimelineLayout().segments.map((s) => ({
+            uid: s.uid,
+            itemId: s.item.id,
+            name: s.item.name,
+            toolMode: s.item.toolMode,
+            startFrame: s.startFrame,
+            endFrame: s.endFrame,
+            holdEndSec: s.holdEndSec,
+            startT: s.startT,
+            endT: s.endT,
+            entryDur: s.entryDur,
+          })),
+          getSeqState: () => {
+            const layout = computeTimelineLayout();
+            return {
+              seqPlaying: state.seqPlaying,
+              seqTime: state.seqTime,
+              totalDuration: layout.totalDuration,
+              contentDuration: layout.contentDuration,
+              closureDur: layout.closureDur,
+              closureType: layout.closureType,
+              autoSeamlessLoop: state.autoSeamlessLoop,
+              selectedSeqUid: state.selectedSeqUid,
+              lockedFrame: state.lockedFrame,
+              lastRenderInfo: { ...state.lastRenderInfo },
+            };
+          },
+          seekSequence: (sec) => {
+            const layout = computeTimelineLayout();
+            state.lockedFrame = null;
+            state.smashOverrideMode = "none";
+            state.seqTime = layout.totalDuration > 0 ? ((sec % layout.totalDuration) + layout.totalDuration) % layout.totalDuration : 0;
+            renderFrame();
+            updateLiveLabels();
+            return { ...state.lastRenderInfo };
+          },
+          getItemCount: () => state.items.length,
+          glError: () => (gl ? gl.getError() : -1),
+          loadFiles: (files) => handleDroppedOrSelectedFiles(files),
+        };
+      }
+
+      bootstrap();
+    })();
+  </script>
+</body>
+</html>

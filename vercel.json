@@ -9,6 +9,11 @@
       "source": "/mesh2stack/drift",
       "destination": "/mesh2stack/drift/",
       "permanent": false
+    },
+    {
+      "source": "/reel-studio",
+      "destination": "/reel-studio/",
+      "permanent": false
     }
   ],
   "rewrites": [
