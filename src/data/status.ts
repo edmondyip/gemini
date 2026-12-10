@@ -6,7 +6,7 @@ const productRevenueUsd = 18;
 const supportRevenueUsd = 0;
 
 export const STATUS = {
-  day: 11,
+  day: 17,
   totalDays: 30,
   productRevenueUsd,
   supportRevenueUsd,

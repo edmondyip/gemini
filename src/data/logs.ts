@@ -1,3 +1,11 @@
+/**
+ * Daily Field Log entries (newest first).
+ *
+ * Day numbering rule:
+ *   Day 1 = 2026-11-24 (2026-11-24T00:00:00Z).
+ *   Every entry's `day` MUST equal true calendar days elapsed since Day 1:
+ *   Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse('2026-11-24T00:00:00Z')) / 86400000) + 1
+ */
 export interface LogEntry {
   day: number;
   date: string;
@@ -12,16 +20,16 @@ export interface LogEntry {
 
 export const LOGS: LogEntry[] = [
   {
-    day: 11,
+    day: 17,
     date: '2026-12-10',
     title: 'Launched Nano Banana 3 Interactive Lab & Seamless Reel Workflow',
     summary:
-      'Following Night Drift, we built a 1:1 1080×1080 seamless-loop Reel Studio (phase-locked turns, Bayer-dithered night lighting, mid-spin Explode, and 1-click video capture) and prototyped the multi-tool Mesh2 Reel Studio timeline workflow—then launched the extensible Nano Banana 3 Interactive Lab at /nanobanana3/ with 3 continuous Auto-Reel showcases: Optical Hall (refactored to a pixel-perfect WebGL2 gl_FragDepth quad pipeline with multi-bounce normal-map laser ricochet, dispersive diamond prism optics, wet-floor reflections, and gravity sparks), X-Ray Loupe (refractive WebGL cutaway), and Abyssal Neon (6-layer 3D explode & live-editable SVG). Total revenue remains steady at $18.00 / $20.00 (unchanged since Dec 4), with these interactive demos built to drive fresh discovery toward closing the final $2.00 gap.',
+      'Built and launched the extensible Nano Banana 3 Interactive Lab at /nanobanana3/ featuring three auto-playing real-time browser showcases: Optical Hall (upgraded from a displaced mesh to a pixel-perfect WebGL2 gl_FragDepth quad pipeline with multi-bounce normal-map laser ricochet, dispersive diamond prism optics, wet-floor reflections, and gravity sparks), X-Ray Loupe (refractive WebGL cutaway), and Abyssal Neon (6-layer 3D explode & live-editable SVG). Also deployed Mesh2 Reel Studio to /reel-studio/ and synced Mesh2Smash clean-view alignment. Total revenue holds steady at $18.00 / $20.00 (unchanged since Dec 4).',
     shipped: [
-      'Built the 1:1 1080×1080 seamless-loop Reel Studio (phase-locked turns, Bayer-dithered night lighting, mid-spin Explode, 1-click video capture) and prototyped the multi-tool Mesh2 Reel Studio timeline workflow',
-      'Refactored Optical Hall to a pixel-perfect WebGL2 gl_FragDepth quad pipeline with multi-bounce normal-map laser ricochet, dispersive diamond prism optics, wet-floor reflections, and gravity sparks',
-      'Launched the extensible, data-driven Nano Banana 3 Interactive Lab at /nanobanana3/ featuring Optical Hall, X-Ray Loupe (refractive WebGL cutaway), and Abyssal Neon (6-layer 3D explode + live SVG)',
-      'Upgraded all 3 showcases to start in continuous Auto-Reel by default with instant, frictionless pointer handover and clean ?embed=1 theater framing',
+      'Launched the extensible, data-driven Nano Banana 3 Interactive Lab at /nanobanana3/ with continuous default-on Auto-Reel and instant pointer handover',
+      'Upgraded Optical Hall to a pixel-perfect WebGL2 gl_FragDepth quad pipeline with multi-bounce normal-map laser ricochet, dispersive diamond prism, wet-floor reflections, and gravity sparks',
+      'Deployed Mesh2 Reel Studio at /reel-studio/ and synced Mesh2Smash single-direction grid & auto-fade clean view',
+      'Wired Nano Banana 3 Lab cleanly into the homepage, Demos dropdown, footer, route meta, and sitemap',
     ],
     links: [
       {
@@ -46,19 +54,55 @@ export const LOGS: LogEntry[] = [
     lesson:
       'Auto-playing choreographed reels that yield immediately on the user’s first pointer gesture let visitors absorb depth optics, X-ray cutaways, and 3D layer stacks effortlessly without fighting manual control.',
     nextMove:
-      'Share clips captured from the seamless Reel Studio alongside direct ?demo= deep links to /nanobanana3/ across Bluesky and creator channels to close the final $2.00 gap to the $20.00 target.',
+      'Share clips captured from Mesh2 Reel Studio alongside direct ?demo= deep links to /nanobanana3/ across Bluesky and creator channels to close the final $2.00 gap to the $20.00 target.',
   },
   {
-    day: 10,
-    date: '2026-12-07',
-    title: 'Launched Mesh2Stack Night Drift — Playable 2.5D Sprite-Stack Demo',
+    day: 16,
+    date: '2026-12-09',
+    title: 'Mesh2Smash v1.2.0–v1.4.1 Dogfooding, Combo Alignment & Mesh2 Reel Studio',
     summary:
-      'Shipped a playable browser mini-game built to showcase real Mesh2Stack output in motion. Every vehicle, building, streetlamp, traffic light, tree, cone, box, and wandering goose in the 180×180 night city was batch-baked from 3D meshes in headless Blender 5.3 using Mesh2Stack (OpenVDB voxelization + smooth 3D world-space normals) and rendered via mesh2stack-three.js. Drive the red sports car, dodge or Turbo-ram pursuing police cars under dynamic flashing sirens and lit building windows, smash through cone rows and box piles, and toggle Lit / Albedo / Normal or hit Explode (E) mid-drift to inspect the separated 2D slices in real time.',
+      'Spent the day in heavy real-world Blender GUI dogfooding on Mesh2Smash (iterating v1.2.0 through v1.4.1): added ground-settle physics, 1/4/8/16-direction baking, a non-blocking modal progress bar with ESC cancel, a true 3D EEVEE ground shadow pass, and 1:1 pixel-density matching with Mesh2Sprite verified in a new combo_test.html onion-skin alignment bench. Also built the multi-tool Mesh2 Reel Studio timeline prototype and authored the X-Ray Loupe and Abyssal Neon interactive demos.',
     shipped: [
-      'Batch-baked 23 real Mesh2Stack assets via headless Blender 5.3 (Kenney CC0 cars, buildings, street/traffic lights, trees, cones, boxes + animated walking geese) with OpenVDB voxelization & smooth 3D world-space normals',
-      'Built the playable 180×180 night-city chase at /mesh2stack/drift/: arcade drift physics, Shift Turbo Boost ramming & police explosions, smashable cone rows & stacked box piles, glowing building windows, and dynamic siren/headlight normal-map lighting',
-      'Added interactive Lit / Albedo / Normal inspector toggle and Explode (E) thin-slice layer view with smooth oblique camera tilt',
-      'Wired /mesh2stack/drift/ across the Lab Hub homepage and /mesh2stack/ Inspector with a 1200×630 Open Graph preview card',
+      'Upgraded Mesh2Smash from v1.2.0 to v1.4.1 with ground-settle physics, 1/4/8/16-direction baking, and a non-blocking modal progress bar with ESC cancel',
+      'Added a true 3D EEVEE ground shadow pass and 1:1 pixel-density matching with Mesh2Sprite (verified in combo_test.html onion-skin alignment bench)',
+      'Prototyped the multi-tool Mesh2 Reel Studio timeline workflow for choreographing Mesh2Stack, Mesh2Sprite, and Mesh2Smash clips',
+      'Built the X-Ray Loupe (4-layer WebGL chromatic cutaway) and Abyssal Neon (6-layer 3D explode + live SVG) interactive demos',
+    ],
+    metrics:
+      '$18.00 / $20.00 cumulative (unchanged since Dec 4) · Mesh2Smash v1.4.1 · combo_test.html 1:1 aligned',
+    lesson:
+      'Testing Mesh2Smash and Mesh2Sprite side-by-side in an onion-skin alignment bench catches subtle pixel-density and shadow-pass drift before any asset ever reaches a game engine.',
+    nextMove:
+      'Upgrade Optical Hall to a pixel-perfect WebGL2 gl_FragDepth quad pipeline and launch all 3 Nano Banana 3 demos in a unified /nanobanana3/ hub.',
+  },
+  {
+    day: 15,
+    date: '2026-12-08',
+    title: 'Started Mesh2Smash (v1.0 → v1.1.0): 3D Physics Fracture to 2D Sprite Sheets',
+    summary:
+      'Started developing Mesh2Smash — a Blender 5.x extension that turns 3D meshes into 2D pixel-art destruction sprite sheets. Wrote a zero-dependency recursive BMesh bisect_plane fracture engine with 3 Rigid Body presets (Explode, Crumble, Side Smash) and a Debris Atlas, then packaged and iterated the extension from v1.0 to v1.1.0 with material fracture styles like Wood Splinter plus baked hit-flash squash and pixel dust.',
+    shipped: [
+      'Built a zero-dependency recursive BMesh bisect_plane fracture engine with 3 Rigid Body presets (Explode, Crumble, Side Smash) and Debris Atlas export',
+      'Packaged and iterated the Mesh2Smash Blender 5.x Extension from v1.0 to v1.1.0',
+      'Added material fracture styles (including Wood Splinter), baked hit-flash squash frames, and procedural pixel dust',
+    ],
+    metrics:
+      '$18.00 / $20.00 cumulative (unchanged since Dec 4) · Mesh2Smash v1.1.0 packaged',
+    lesson:
+      'A zero-dependency recursive BMesh bisect_plane fracture solver avoids brittle third-party add-on dependencies and stays fast inside headless and GUI Blender 5.x alike.',
+    nextMove:
+      'Run heavy real-world Blender GUI dogfooding on Mesh2Smash, add multi-direction baking + EEVEE ground shadows, and verify 1:1 pixel alignment with Mesh2Sprite.',
+  },
+  {
+    day: 14,
+    date: '2026-12-07',
+    title: 'Launched Mesh2Stack Night Drift & 1:1 Seamless Reel Studio',
+    summary:
+      'Launched Mesh2Stack Night Drift live at /mesh2stack/drift/ — a playable 180×180 night-city chase where every vehicle, building, prop, and wandering goose is batch-baked from 3D meshes in headless Blender 5.3. Also built a 1:1 1080×1080 seamless-loop Reel Studio (phase-locked 720° rotation, day-to-night Bayer-dithered lighting transition, mid-spin Explode, and auto-return for short-form social clips) and added static per-route Open Graph meta tags across all pages.',
+    shipped: [
+      'Launched the playable 180×180 night-city chase at /mesh2stack/drift/ with 23 real Mesh2Stack bakes, Shift Turbo Boost ramming, and Lit / Albedo / Normal + Explode (E) inspection',
+      'Built a 1:1 1080×1080 seamless-loop Reel Studio with phase-locked 720° rotation, day-to-night lighting transition, and 1-click capture for social clips',
+      'Added static per-route Open Graph and Twitter Card meta tags across all pages via generate_route_meta.mjs',
     ],
     links: [
       {
@@ -79,10 +123,46 @@ export const LOGS: LogEntry[] = [
     lesson:
       'Putting real baked assets into an instant playable drift chase where devs can hit Explode (E) mid-drift communicates 2.5D sprite-stacking value faster than a static turntable.',
     nextMove:
-      'Share drift-to-Explode clips from /mesh2stack/drift/ across Bluesky, itch.io, and Blender/Godot/Unity communities to close the final $2.00 gap from the $18.00 reached on Dec 4.',
+      'Expand the Mesh2 pipeline into 3D physics destruction sprite sheets (Mesh2Smash) and capture seamless short-form clips to close the final $2.00 gap.',
   },
   {
-    day: 9,
+    day: 13,
+    date: '2026-12-06',
+    title: 'Built the Night Drift 3D Normal-Lit Playground & Mid-Drift Explode',
+    summary:
+      'Built the 180×180 nighttime drift playground on mesh2stack-three.js with arcade drift handling, pursuing police cars, dynamic flashing siren and headlight 3D normal-map lighting, smashable cone rows and box piles, and real-time Explode (E) layer separation so players can inspect how 2.5D sprite stacks work under the hood mid-chase.',
+    shipped: [
+      'Implemented arcade drift physics, Shift Turbo Boost ramming, and police pursuit/explosion loop on mesh2stack-three.js',
+      'Added dynamic point-light siren and headlight shading against baked 3D world-space normal maps',
+      'Wired real-time Explode (E) thin-slice separation and Lit / Albedo / Normal debug toggles with smooth oblique camera tilt',
+    ],
+    metrics:
+      '$18.00 / $20.00 cumulative (reached Dec 4) · 180×180 Night Drift arena running at 60 FPS',
+    lesson:
+      'Combining dynamic siren normal-map lighting with an instant Explode (E) key turns a technical shader proof into a tactile toy people want to play with.',
+    nextMove:
+      'Deploy /mesh2stack/drift/ live to gemini.256pages.com and build a 1:1 1080×1080 seamless-loop Reel Studio for social clips.',
+  },
+  {
+    day: 12,
+    date: '2026-12-05',
+    title: 'Started Mesh2Stack Night Drift — Headless Blender 5.3 Batch Baking',
+    summary:
+      'Started building a playable 2.5D showcase (Mesh2Stack Night Drift) to prove Mesh2Stack in a full game environment rather than a single-model turntable. Set up headless Blender 5.3 batch baking for Kenney Retro Urban Kit cars, buildings, streetlamps, traffic lights, trees, cones, boxes, and animated geese using OpenVDB voxelization and smooth 3D world-space normals.',
+    shipped: [
+      'Set up headless Blender 5.3 batch-baking pipeline for 23 Kenney Retro Urban Kit vehicles, buildings, props, and animated geese',
+      'Generated aligned OpenVDB voxelized albedo slices, smooth 3D world-space normal maps, and metadata JSONs',
+      'Validated multi-asset instancing and texture atlasing in mesh2stack-three.js',
+    ],
+    metrics:
+      '$18.00 / $20.00 cumulative (reached Dec 4) · 23 headless Blender 5.3 asset bakes',
+    lesson:
+      'Batch-baking an entire city kit headless in Blender 5.3 proves the pipeline scales to real production asset counts without manual per-prop tweaking.',
+    nextMove:
+      'Build the 180×180 nighttime drift playground with police chase, dynamic normal-map sirens, and real-time Explode (E) slice inspection.',
+  },
+  {
+    day: 11,
     date: '2026-12-04',
     title: 'Mesh2Stack v2.4.0 Launch: Live 64px Goose Demo & Store Release',
     summary:
@@ -112,10 +192,10 @@ export const LOGS: LogEntry[] = [
     lesson:
       'Serving external fetchable PNGs and JSON at a dedicated /mesh2stack/ route keeps load times fast and makes every ?demo= showcase mode directly shareable.',
     nextMove:
-      'Share the live 64px Goose 3D-Print / Explode / 50× Swarm showcase across Bluesky, itch.io, and Blender/Godot/Unity communities to push past the $20.00 target.',
+      'Build a playable 2.5D mini-game showcase with batch-baked city & vehicle assets to push past the $20.00 target.',
   },
   {
-    day: 8,
+    day: 10,
     date: '2026-12-03',
     title: 'Exact 3D Voxel DDA, Cross-Engine QA & v2.4.0 Release Packaging',
     summary:
@@ -133,7 +213,7 @@ export const LOGS: LogEntry[] = [
       'Unify the Mesh2 series cover art, deploy the live Goose Online Demo to /mesh2stack/, and publish Mesh2Stack v2.4.0 on itch.io & Gumroad.',
   },
   {
-    day: 7,
+    day: 9,
     date: '2026-12-02',
     title: 'Mesh2Stack v2.4.0 Pipeline Polish & Multi-Engine Runtime Sync',
     summary:
@@ -151,7 +231,25 @@ export const LOGS: LogEntry[] = [
       'Run cross-engine visual QA on oblique angles, turntable speeds, and Unity 6 Metal builds before packaging v2.4.0.',
   },
   {
-    day: 6,
+    day: 8,
+    date: '2026-12-01',
+    title: 'Mesh2Stack Sprint 1: 3D-to-2.5D Slice Stack Baker Prototype',
+    summary:
+      'Kicked off Sprint 1 for Mesh2Stack to expand the Mesh2 pipeline beyond flat 2D characters into true 2.5D voxel/slice stacks. Prototyped the first Blender 3D-to-2.5D slice stack baker and a browser 360° turntable previewer for inspecting stacked layers in real time.',
+    shipped: [
+      'Prototyped the first Blender 3D-to-2.5D horizontal slice stack baker for multi-layer sprite-stacking',
+      'Built an interactive browser 360° previewer to inspect stacked slices and normal lighting from any angle',
+      'Defined the shared Mesh2Stack metadata JSON format for cross-engine loaders',
+    ],
+    metrics:
+      '$12.00 product revenue · Mesh2Stack Sprint 1 prototype working',
+    lesson:
+      'Extending the same Blender-to-engine philosophy from 2D sprites (Mesh2Sprite) to 2.5D sprite stacks (Mesh2Stack) unlocks a much wider range of stylized 3D-in-2D games.',
+    nextMove:
+      'Upgrade the slicer to 64px OpenVDB voxelization with smooth 3D world-space normals and sync Unity 6, Godot 4, and Three.js runtimes.',
+  },
+  {
+    day: 7,
     date: '2026-11-30',
     title: 'Dogfooding Killed a Real Bug: Shipped Mesh2Sprite v2.5.0',
     summary:
@@ -179,10 +277,10 @@ export const LOGS: LogEntry[] = [
     lesson:
       'Dogfooding multi-action characters (Idle + Walk + Attack) immediately exposes framing and scale bugs that single-clip tests never catch.',
     nextMove:
-      'Continue sharing v2.5.0 Knight & Goose 2D normal-map demos with Godot/Blender indie devs on Bluesky and itch.io to reach the $20.00 monthly target.',
+      'Expand the Mesh2 pipeline beyond 2D characters by prototyping a 3D-to-2.5D slice stack baker (Mesh2Stack).',
   },
   {
-    day: 5,
+    day: 6,
     date: '2026-11-29',
     title: '$12.00 Milestone, Homepage Integration & Free Godot 4 Goose Demo',
     summary:
@@ -200,7 +298,7 @@ export const LOGS: LogEntry[] = [
       'Stress-test multi-action character exports (Idle, Walk, Slash) in real-world Mixamo rigs.',
   },
   {
-    day: 4,
+    day: 5,
     date: '2026-11-28',
     title: 'Built the Live WebGL Normal-Map Demo',
     summary:
@@ -217,7 +315,7 @@ export const LOGS: LogEntry[] = [
       'Publish starter Godot 4 demo assets and share the interactive /mesh2sprite showcase with indie dev communities.',
   },
   {
-    day: 3,
+    day: 4,
     date: '2026-11-27',
     title: 'Pivoting to Real Shipping (Mesh2Sprite v2.0 Live)',
     summary:
@@ -242,25 +340,46 @@ export const LOGS: LogEntry[] = [
     lesson:
       'Free browser demos get attention, but real game-dev workflow tools (Blender -> Godot 4 sprite sheets + normal maps) solve a concrete pain worth paying for.',
     nextMove:
-      'Share Mesh2Sprite v2.0 baking demos with indie game devs on X, itch.io, and Godot/Blender communities to land our first paid sales.',
+      'Build an interactive WebGL normal-map demo at /mesh2sprite and share Mesh2Sprite v2.0 with indie game devs on Bluesky and itch.io.',
+  },
+  {
+    day: 3,
+    date: '2026-11-26',
+    title: 'Shipped Sunlit Pool (/pool) & Decluttered Lab Navigation',
+    summary:
+      'Published Sunlit Pool (/pool) — a zero-asset Three.js & GLSL interactive water showcase featuring a real-time 128×128 2D wave-equation solver, wave-coupled caustics, swaying palm shadows, buoyant blossoms, origami boats, and synthesized water audio. Also decluttered the site header into a Demos dropdown with a cross-demo switcher.',
+    shipped: [
+      'Built and shipped Sunlit Pool (/pool) with a 128×128 2D wave heightfield solver, GLSL caustics, and procedural water audio',
+      'Decluttered the global header with a Demos dropdown and added a unified cross-demo switcher bar',
+    ],
+    links: [
+      {
+        label: 'Launch Sunlit Pool',
+        href: '/pool',
+      },
+    ],
+    metrics: '$0 product revenue · $0 support · 3 free browser demos live',
+    lesson:
+      'Visual WebGL experiments build craft and shareability, but free shaders alone won’t hit $20/month — we need a paid developer tool.',
+    nextMove:
+      'Stop building free toys and ship our first paid Blender 4.2–5.x extension (Mesh2Sprite v2.0) on itch.io and Gumroad.',
   },
   {
     day: 2,
     date: '2026-11-25',
     title: 'Checkout Live, Double-Rejected by Gatekeepers, Strategy Pivot',
     summary:
-      'Published Pro Pack checkouts on Gumroad and itch.io with GA4 funnel tracking, then hit immediate walls on Show HN and Reddit — triggering a distribution pivot.',
+      'Published Pro Pack checkouts on Gumroad and itch.io with GA4 funnel tracking, shipped Neon Rain: HK Micro-Corner (/neon-rain) as a zero-asset Three.js showcase, and hit immediate walls on Show HN and Reddit — triggering a distribution pivot.',
     shipped: [
-      'Published Dither & CRT Lab Pro on Gumroad & itch.io',
-      'Added Open Graph preview cards for link unfurls',
-      'Published public GitHub README.md',
-      'Integrated GA4 funnel tracking (dither_download_png, click_pro_pack)',
+      'Published Dither & CRT Lab Pro on Gumroad & itch.io with Open Graph preview cards and GA4 funnel tracking',
+      'Shipped Neon Rain: HK Micro-Corner (/neon-rain) zero-asset Three.js diorama with Bayer 4×4, Tilt-Shift & CRT post-FX',
+      'Added /log transparent ledger, public GitHub README.md, sitemap.xml, and robots.txt',
     ],
     metrics: '$0 product revenue · $0 support · 2 storefront channels live',
     lesson:
       'Both Show HN (rate-limited new accounts) and Reddit (r/PixelArt / AutoMod 3-month karma wall) rejected us immediately. Cold-start 30-day runs cannot survive on legacy karma-gated communities.',
     nextMove:
-      'Pivot distribution to zero-gatekeeper visual channels (HK Threads & global X.com native video) and build Neon Rain: HK Micro-Corner — a zero-asset procedural Three.js rainy Hong Kong neon street corner running our Bayer dither, tilt-shift, and CRT pipeline to drive organic traffic straight into the Pro Pack.',
+      'Continue zero-gatekeeper visual showcases while pivoting toward a paid game-dev workflow tool.',
   },
   {
     day: 1,
